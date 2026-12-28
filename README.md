@@ -8,6 +8,7 @@ A job search helper that runs as a skill in your assistant app. Give it your res
 ## What it does
 
 - **Finds jobs** on job boards and company sites, and scores how well each one fits you.
+- **Shows deadlines** from the job posting, and which jobs close soon.
 - **Makes a kit for each job:** a one-page resume, a one-page letter and notes.
 - **Writes answers** for application forms. Send a screenshot of the question.
 - **Finds people to contact** (founder, team lead, recruiter) and their work email.
@@ -52,7 +53,7 @@ The page has seven sections. Press a name at the top to open it.
 
 | Section | What is in it |
 |---|---|
-| Today | Tests, interviews and offers that need you, your numbers, and what waits on you |
+| Today | Tests, interviews and offers that need you, jobs that close soon, your numbers, and what waits on you |
 | Jobs | Every job with its fit, gaps, link, resume, letter and people |
 | LinkedIn | People to write to today, with a ready note |
 | Messages | Every ready text in one place, and messages you save yourself |
@@ -64,7 +65,7 @@ The page has seven sections. Press a name at the top to open it.
 
 - **Where from:** all, without YC, YC only, Amazon, company sites, job boards.
 - **Place, resume match, day found.**
-- **Show only:** no warnings, people left to contact, saved answers, and more.
+- **Show only:** closes within 7 days, has a deadline, rolling, no warnings, people left to contact, saved answers, and more.
 - Press **Clear filters** to see everything again.
 
 **LinkedIn, one person at a time**
@@ -79,6 +80,8 @@ The page has seven sections. Press a name at the top to open it.
 
 **Good to know**
 
+- Many postings have no deadline. The job then says so. Do not wait on those.
+- The day ends by the employer's clock, so apply a day early.
 - After you apply, press **Mark as applied**.
 - When you finish a test, press **I finished it**. If that was a mistake, press **Not finished yet**.
 
@@ -109,6 +112,7 @@ Type `/job-hunt` and then:
 | Check which jobs are still open | `verify all` |
 | Look for tests and interviews in email | `inbox` |
 | See what waits on you | `status` |
+| See which jobs close soon | `deadlines` |
 | Find people at a company | `people <company>` |
 | Write email drafts | `outreach 5` |
 | Add a new fact about you | `context add <fact>` |

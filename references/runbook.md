@@ -24,6 +24,7 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 4. **Open the posting live.** A stored copy older than 2 days, a search page or an aggregator copy is no proof. Page gone = do not add. Not checkable = do not add; list it under "could not verify". Never build or guess a link.
 5. Rule out what the user cannot meet (level, citizens only, no sponsorship when they need it, graduation date) and say so.
 6. Save the posting in `data/jds.json` under the job id: company, role, place, link, date, then every duty and requirement line as its own bullet under "Responsibilities", "Requirements", "Nice to have".
+   **Deadline.** On every posting look for a closing date and save it on the job: `deadline` "YYYY-MM-DD" and `deadline_note` with where it stands, in plain words. Look for: deadline, closing date, apply by, applications close, accepted through, posting end date, last date, recruitment period; on Workday `endDate` in `/wday/cxs/<tenant>/<site>/job/<path>`; on Greenhouse `application_deadline`; on Ashby `applicationDeadline`. Two dates = the earlier one, both in the note. Rolling, first come first served, or "may close early" without a date = `deadline` "" and the note says so. No date = leave both empty and set `deadline_checked` to today. Never guess a date, and never take `validThrough` from job boards (Cutshort, Instahyre, Wellfound, LinkedIn) or from Personio and Teamtailor pages: the software fills it in by itself. Also write the deadline as its own line in `data/jds.json`. In the final message name first every new job that closes within 7 days.
 7. **Build the kit first, then judge** ("Kit steps"). At or above `min_match`: add the job with its kit. Below: do not add; list it in the notes as "under the limit: company, role, number". At most 6 new roles per run.
 8. People for each added role: 3 to 4 (hiring manager, founder or CTO, engineering or team lead, recruiter) with a LinkedIn link you actually saw, else a people-search link marked `search link`, and a note of 200 characters or fewer.
 
@@ -42,6 +43,7 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 ## Kit run
 
 1. Recheck links live: every `unverified` job, then up to 30 New or Kit ready jobs, oldest check first. Gone = `Closed`. Merge duplicates.
+   **Order and deadlines.** Build the kit of the job with the nearest `deadline` first. A job without `deadline_checked`: look for the deadline when you open its posting ("Search run", Deadline).
 2. Build kits for open roles that have none, best role fit first, up to 6.
 3. Rework up to 10 hidden roles, nearest to the limit first; all of them again when the context gained a job, skill or project. Those that reach the limit come back by themselves.
 4. Bring up to 10 older kits up to date: no `resume_match`, level "posting lines (auto)" or "keywords", or a review older than the posting.

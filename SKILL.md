@@ -34,13 +34,13 @@ Commands are typed `/job-hunt <command>`; plain requests work the same way.
 | Search, kit and contact steps, also used by the scheduled tasks | `references/runbook.md` (each hub has a copy: `tools/runbook.md`) |
 | Setup, names, ids, task times and prompts | `scripts/setup.py` (run it without words for help) |
 
-Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, check, verify, duplicates, jd, people, jobright, answers, yc, linkedin, projects, context, status, inbox, link, emails, sheet, outreach, portfolio.
+Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, check, verify, duplicates, jd, deadlines, people, jobright, answers, yc, linkedin, projects, context, status, inbox, link, emails, sheet, outreach, portfolio.
 
 ## Files in a hub
 
 `index.html` the page (it reads the files below; do not edit it for one person) · `config/user.json` settings and ids · `config/tasks.json` a copy of the scheduled tasks with their prompts · `config/match_rules.json` the user's own evidence for soft requirements, `[[regex, "Strong"|"Partial"|"Missing", evidence]]` · `context/profile.md` · `resume/main.tex` layout and header · `specs/Master.json` general resume · `data/jobs.json` `{updated, runs[], jobs[]}` · `data/jds.json` postings by job id · `data/specs.json` resume and letter texts by name · `data/alerts.json` next steps found in the user's email (interviews, assessments, offers) · `data/email_list.json`, `data/outreach.json`, `data/outreach_queue.json` (personal emails and their state) · `profiles/profiles.json` · `resumes/`, `cover_letters/` PDFs · `tools/`.
 
-Job: `{id, found, company, role, location, pay, source, url, link_state, link_checked, match, why, gaps, status, resume_file, cover_file, jd_file, review, resume_match, applied_on, notes, people[], form_answers[], yc_note, track}`. Status: New, Kit ready, Applied, Interviewing, Offer, Rejected, Skipped, Closed. Person: `{name, title, linkedin, linkedin_verified, email, email_source, email_status, note, message, followup, contacted_on}`. The page shows people with a `message` in its LinkedIn section; what the user presses there is saved in `track` (`contacted`, `li`), and texts they save are `track` documents `msg-<time>` with `kind: "message"`.
+Job: `{id, found, company, role, location, pay, source, url, link_state, link_checked, deadline, deadline_note, deadline_checked, match, why, gaps, status, resume_file, cover_file, jd_file, review, resume_match, applied_on, notes, people[], form_answers[], yc_note, track}`. Status: New, Kit ready, Applied, Interviewing, Offer, Rejected, Skipped, Closed. Person: `{name, title, linkedin, linkedin_verified, email, email_source, email_status, note, message, followup, contacted_on}`. The page shows people with a `message` in its LinkedIn section; what the user presses there is saved in `track` (`contacted`, `li`), and texts they save are `track` documents `msg-<time>` with `kind: "message"`.
 
 ## Rules that never bend
 

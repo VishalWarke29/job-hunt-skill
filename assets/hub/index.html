@@ -138,6 +138,8 @@ table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-alig
 #li-list .person,#m-list .person{background:var(--panel)}
 .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px} .meter i{display:block;height:100%;background:var(--good)}
 .job summary{grid-template-columns:54px minmax(0,1fr) auto} .job,.person{overflow-wrap:anywhere} @media (max-width:560px){.job summary{grid-template-columns:48px minmax(0,1fr)} .job .pills{grid-column:2;justify-content:flex-start}}
+.pill.hot{background:#c4161c;color:#fff}
+#soon .person{background:var(--panel)}
 .txt{white-space:pre-wrap;font:14px/1.5 var(--body);margin:0;background:var(--bg);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere}
 #mform{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 </style>
@@ -149,6 +151,11 @@ table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-alig
   <details id="watch" hidden><summary id="nx-ws"></summary><ul id="nx-w"></ul></details>
   <details id="ndone" hidden><summary id="nx-ds"></summary><ul id="nx-d"></ul></details>
   <p class="calm" id="nx-c" role="status">Loading…</p>
+</section>
+<section id="soon" hidden>
+  <h2>Closing soon</h2>
+  <p class="jm">Jobs you have not applied to yet, with the deadline from the posting, nearest first. The day ends by the employer's clock, so apply a day early.</p>
+  <div id="soon-list" class="people"></div>
 </section>
 <section class="stats" aria-label="Summary">
   <button type="button" class="stat" data-go="jobs:To apply"><b id="s-todo">0</b><span>ready to apply</span></button>
@@ -170,7 +177,7 @@ table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-alig
   <h2>Roles</h2>
   <div class="bar">
     <input id="q" type="search" placeholder="Search company or role" aria-label="Search company or role">
-    <select id="sort" aria-label="Sort roles"><option value="auto">Suggested order</option><option value="match">Best match first</option><option value="new">Newest first</option><option value="applied">Last applied first</option><option value="company">Company A to Z</option></select>
+    <select id="sort" aria-label="Sort roles"><option value="auto">Suggested order</option><option value="match">Best match first</option><option value="due">Deadline first</option><option value="new">Newest first</option><option value="applied">Last applied first</option><option value="company">Company A to Z</option></select>
   </div>
   <div class="pick" id="pick"></div>
   <div class="bar" id="filters"></div>
@@ -269,6 +276,7 @@ table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-alig
     <div class="cmd"><code>/job-hunt yc</code><p>Refresh the YC profile text, or write the short note to founders for one YC role.</p></div>
     <div class="cmd"><code>/job-hunt link</code><p>Update the resume behind your Drive link, or put new resumes in your Drive folder.</p></div>
     <div class="cmd"><code>/job-hunt context</code><p>Update your experience (new work, new numbers, new projects). Every later resume uses it.</p></div>
+    <div class="cmd"><code>/job-hunt deadlines</code><p>Shows which jobs close soon, nearest first. Add "all" to look for missing dates on the job pages.</p></div>
     <div class="cmd"><code>/job-hunt status</code><p>Ask what is waiting on you. The assistant reads the statuses you set on this page.</p></div>
   </div>
 </section>
@@ -351,9 +359,18 @@ const srcOf=j=>isYCJob(j)?'yc':/amazon/i.test(j.company)?'amazon':/a16z|speedrun
 const CITY={'Bangalore':'Bengaluru','New York City':'New York','NYC':'New York','San Francisco Bay Area':'San Francisco','SF':'San Francisco','Gurgaon':'Gurugram','New Delhi':'Delhi'},ALIAS={'Bengaluru':/bengaluru|bangalore/i,'New York':/new york|nyc|brooklyn/i,'San Francisco':/san francisco|\bSF\b/i,'Gurugram':/gurugram|gurgaon/i};
 const cityRe=c=>ALIAS[c]||new RegExp('\\b'+c.replace(/[^\p{L} ]/gu,'')+'\\b','iu');
 function cities(all){const n={};all.forEach(j=>{let c=String(j.location||'').split(/[,;(/]| or | and /)[0].replace(/^.*:/,'').trim();c=CITY[c]||c;if(/^\p{Lu}[\p{L} .'-]{2,24}$/u.test(c)&&!/remote|hybrid|^(india|united states|united kingdom|germany|europe|usa|us|uk|in|fully|multiple|anywhere|offices?)$/i.test(c))n[c]=(n[c]||0)+1});return Object.keys(n).filter(c=>n[c]>=3).sort((a,b)=>n[b]-n[a]||a.localeCompare(b)).slice(0,12)}
+// Deadline: `deadline` is a date from the posting, `deadline_note` its words. Rolling = a note without a date.
+const toApply=j=>['New','Kit ready'].includes(statusOf(j));
+const dueIn=j=>/^\d{4}-\d\d-\d\d$/.test(j.deadline||'')?Math.round((new Date(j.deadline+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const dayName=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const leftText=n=>n<0?'deadline passed':n===0?'today':n===1?'tomorrow':n+' days left';
+function duePill(j){if(!toApply(j))return null;const n=dueIn(j);if(n==null)return j.deadline_note?el('span','pill','Rolling, apply early'):null;return el('span','pill '+(n<=3?'hot':n<=14?'warn':''),n<0?'Deadline passed '+dayName(j.deadline):'Closes '+dayName(j.deadline)+', '+leftText(n))}
+const dueSort=(a,b)=>{const f=j=>{const n=toApply(j)?dueIn(j):null;return n==null?1e5:n<0?9e4:n};return f(a)-f(b)};
+function renderSoon(){const L=shownJobs().filter(j=>{const n=toApply(j)?dueIn(j):null;return n!=null&&n>=0&&n<=30}).sort((a,b)=>dueSort(a,b)||rmOf(b)-rmOf(a));$('soon').hidden=!L.length;
+  $('soon-list').replaceChildren(...L.map(j=>{const c=el('div','person'),w=el('div','who'),n=el('div');n.append(el('b',null,j.company),el('span','jm',' · '+j.role));w.append(n,duePill(j));c.append(w);if(j.deadline_note)c.append(el('div','jm',j.deadline_note));const a=el('div','row');a.append(link(j.url,'Apply now ↗','btn primary'),btn('Open job','',()=>openJob(j)),btn('Mark as applied','',()=>save(j,{status:'Applied',applied_on:today()}),!canEdit));c.append(a);return c}));return L.filter(j=>dueIn(j)<=3).length}
 const rmOf=j=>(j.resume_match&&j.resume_match.resume_match)||j.match||0,warned=j=>!!(j.resume_match&&(j.resume_match.blocked||[]).length);
 const FN={src:(j,v)=>v==='noyc'?!isYCJob(j):srcOf(j)===v,place:(j,v)=>v==='remote'?/remote/i.test(j.location||''):v==='onsite'?!/remote/i.test(j.location||''):cityRe(v).test(j.location||''),min:(j,v)=>rmOf(j)>=+v,age:(j,v)=>{const d=days(String(j.found||'').slice(0,10));return d!=null&&d<+v},
-  only:(j,v)=>v==='clean'?!warned(j):v==='warn'?warned(j):v==='people'?(j.people||[]).some(p=>!contacted(j,p)):v==='answers'?!!(j.form_answers||[]).length:v==='kit'?!!j.resume_file:v==='nokit'?!j.resume_file:v==='notes'?!!T(j).notes:j.track===v};
+  only:(j,v)=>v==='clean'?!warned(j):v==='warn'?warned(j):v==='people'?(j.people||[]).some(p=>!contacted(j,p)):v==='due'?toApply(j)&&dueIn(j)!=null&&dueIn(j)>=0:v==='due7'?toApply(j)&&dueIn(j)!=null&&dueIn(j)>=0&&dueIn(j)<=7:v==='rolling'?toApply(j)&&dueIn(j)==null&&!!j.deadline_note:v==='answers'?!!(j.form_answers||[]).length:v==='kit'?!!j.resume_file:v==='nokit'?!j.resume_file:v==='notes'?!!T(j).notes:j.track===v};
 let F={src:'',place:'',min:'',age:'',only:''};try{const o=JSON.parse(lsGet('jobhunt-filters')||'{}');Object.keys(F).forEach(k=>{if(typeof o[k]==='string')F[k]=o[k]})}catch(e){}
 const passes=(j,skip)=>Object.keys(F).every(k=>k===skip||!F[k]||FN[k](j,F[k]));
 const clearFilters=()=>{Object.keys(F).forEach(k=>F[k]='');lsSet('jobhunt-filters','{}');$('q').value=''};
@@ -362,7 +379,7 @@ function drawPick(all,inView){const box=$('pick');if(box.contains(document.activ
     place:['Place',[['','All places'],['remote','Remote'],['onsite','Not remote'],...cities(all).map(c=>[c,c])]],
     min:['Resume match',[['','Any match'],['80','80% or more'],['85','85% or more'],['90','90% or more'],['95','95% or more']]],
     age:['Found',[['','Any day'],['1','Today'],['3','Last 3 days'],['7','Last 7 days']]],
-    only:['Show only',[['','Everything'],['clean','No warnings'],['warn','With a warning'],['people','People left to contact'],['answers','Saved form answers'],['kit','Resume ready'],['nokit','Resume missing'],['notes','With my notes'],...[...new Set(all.map(j=>j.track).filter(Boolean))].sort().map(t=>[t,t+' roles'])]]};
+    only:['Show only',[['','Everything'],['due7','Closes within 7 days'],['due','Has a deadline'],['rolling','Rolling, apply early'],['clean','No warnings'],['warn','With a warning'],['people','People left to contact'],['answers','Saved form answers'],['kit','Resume ready'],['nokit','Resume missing'],['notes','With my notes'],...[...new Set(all.map(j=>j.track).filter(Boolean))].sort().map(t=>[t,t+' roles'])]]};
   const had=document.activeElement&&document.activeElement.id;box.replaceChildren();
   Object.keys(O).forEach(k=>{const base=inView.filter(j=>passes(j,k)),l=el('label',null,O[k][0]),s=el('select');s.id='f-'+k;
     O[k][1].forEach(([v,t])=>{const n=v?base.filter(j=>FN[k](j,v)).length:base.length;if(v&&!n&&F[k]!==v)return;const o=el('option',null,t+' ('+n+')');o.value=v;if(F[k]===v)o.selected=true;s.append(o)});
@@ -371,6 +388,8 @@ function drawPick(all,inView){const box=$('pick');if(box.contains(document.activ
 const orderBy=(sort,view)=>{const m=(a,b)=>rmOf(b)-rmOf(a)||(b.match||0)-(a.match||0)||a.company.localeCompare(b.company);
   if(sort==='company')return(a,b)=>a.company.localeCompare(b.company)||m(a,b);if(sort==='new')return(a,b)=>String(b.found||'').localeCompare(String(a.found||''))||m(a,b);
   if(sort==='applied'||(sort==='auto'&&['Applied','Interviewing'].includes(view)))return(a,b)=>appliedOn(b).localeCompare(appliedOn(a))||m(a,b);
+  if(sort==='due')return(a,b)=>dueSort(a,b)||m(a,b);
+  if(sort==='auto'&&['Open','To apply'].includes(view)){const u=j=>{const n=toApply(j)?dueIn(j):null;return n!=null&&n>=0&&n<=7?n:99};return(a,b)=>u(a)-u(b)||m(a,b)}
   if(sort==='auto'&&view==='Follow up')return(a,b)=>appliedOn(a).localeCompare(appliedOn(b))||m(a,b);return m};
 function openJob(j){clearFilters();filter='All';$('q').value=j.company;openSet.add(j.id);setTab('jobs')}
 
@@ -434,8 +453,8 @@ $('mform').addEventListener('submit',async e=>{e.preventDefault();const t=$('mf-
   const ok=await saveOwn({job_id:'msg-'+Date.now(),kind:'message',title:t,text:x,status:'Saved'});s.textContent=ok?'Saved under My messages.':'Could not save. Your text is still here, press Save again.';if(ok){$('mf-t').value='';$('mf-x').value=''}});
 ['li-q','li-src'].forEach(i=>$(i).addEventListener('input',()=>{liMax=25;render()}));['m-q','m-src','m-use','m-sort'].forEach(i=>$(i).addEventListener('input',()=>{mMax=25;render()}));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const [t,v]=b.dataset.go.split(':');if(t==='jobs'){clearFilters();filter=v}else if(t==='linkedin')liView=v;setTab(t)}));
-function renderExtra(){const V=liSplit(),M=allMsgs(),items=(ALERTS&&ALERTS.items)||[];$('s-people').textContent=V.today.length;
-  COUNT={today:items.filter(a=>{const s=(TRACK[aKey(a)]||{}).status;return !(s==='Done'||(a.state==='done'&&s!=='Open'))&&(a.state==='open'||a.state==='done')}).length,jobs:shownJobs().filter(isOpen).length,linkedin:V.today.length,messages:M.length};drawTabs();if(tab==='linkedin')renderLI(V);if(tab==='messages')renderMsgs(M)}
+function renderExtra(){const urgent=renderSoon(),V=liSplit(),M=allMsgs(),items=(ALERTS&&ALERTS.items)||[];$('s-people').textContent=V.today.length;
+  COUNT={today:items.filter(a=>{const s=(TRACK[aKey(a)]||{}).status;return !(s==='Done'||(a.state==='done'&&s!=='Open'))&&(a.state==='open'||a.state==='done')}).length+urgent,jobs:shownJobs().filter(isOpen).length,linkedin:V.today.length,messages:M.length};drawTabs();if(tab==='linkedin')renderLI(V);if(tab==='messages')renderMsgs(M)}
 function render(){renderNext();renderExtra();
   const f0=document.activeElement;
   if(f0&&f0.closest&&f0.closest('#jobs')&&/TEXTAREA|INPUT/.test(f0.tagName)&&f0.type!=='checkbox'){pending=true;return}
@@ -460,7 +479,7 @@ function render(){renderNext();renderExtra();
     const s=el('summary');
     const RM=j.resume_match&&typeof j.resume_match==='object'?j.resume_match:null;const sc=el('div','score',String(RM?RM.resume_match:(j.match??'')));sc.append(el('small',null,RM?'resume match':'role fit'));if(RM)sc.append(el('small',null,'role fit '+(j.match??'')));
     const mid=el('div');mid.append(el('div','jt',j.company+' · '+j.role),el('div','jm',[j.location,j.pay,j.source,'found '+(j.found||'')].filter(Boolean).join(' · ')));
-    const pills=el('div','pills');pills.append(pillFor(st));if(RM&&RM.blocked&&RM.blocked.length)pills.append(el('span','pill warn','Check first'));
+    const pills=el('div','pills'),dp=duePill(j);if(dp)pills.append(dp);pills.append(pillFor(st));if(RM&&RM.blocked&&RM.blocked.length)pills.append(el('span','pill warn','Check first'));
     if(needsFollow(j))pills.append(el('span','pill warn','Follow up, '+days(ao)+' days'));
     else if(st==='Applied'&&ao)pills.append(el('span','pill','applied '+ao));
     s.append(sc,mid,pills);
@@ -474,6 +493,7 @@ function render(){renderNext();renderExtra();
     const dlb=el('label',null,'Applied on ');const di=el('input');di.type='date';di.id='ao-'+key(j.id);di.value=ao;di.disabled=!canEdit;di.addEventListener('change',()=>save(j,{applied_on:di.value}));dlb.append(di);act.append(dlb);
     b.append(act);
 
+    if(toApply(j)||j.deadline||j.deadline_note){const n=dueIn(j),dd=el('div');dd.append(el('h3',null,'Deadline'));const p=el('p',null,n!=null?dayName(j.deadline)+' ('+(toApply(j)?leftText(n):'you applied')+')'+(j.deadline_note?'. '+j.deadline_note:''):j.deadline_note||(j.deadline_checked?'No deadline in the posting (checked '+j.deadline_checked+').':'No deadline found in the saved posting. Look on the job page before you wait.'));p.style.margin=0;dd.append(p);b.append(dd)}
     const files=el('div','row');
     const RF=String(j.resume_file||'').split('/').pop(),CF=String(j.cover_file||'').split('/').pop(),KC=j.kit_check||null;
     if(KC&&KC.where==='drive'){files.append(el('span','jm','You applied with this kit. The files are kept in Google Drive.'),link(driveResumes(),'Open the Drive folder ↗','btn'),el('span','jm mono',RF))}
@@ -539,7 +559,7 @@ function render(){renderNext();renderExtra();
 }
 $('f-clear').addEventListener('click',()=>{clearFilters();render()});$('q').addEventListener('input',render);$('sort').addEventListener('change',render);
 
-const rowsFor=()=>shownJobs().map(j=>({ID:j.id,Found:j.found,Company:j.company,Role:j.role,Location:j.location,Pay:j.pay,Source:j.source,'Role fit (0-100)':j.match,'Resume match %':(j.resume_match&&j.resume_match.resume_match)??'','True fit %':(j.resume_match&&j.resume_match.true_fit)??'','Why it fits':j.why,'Gaps / watch-outs':j.gaps,Status:statusOf(j),'Job link':j.url,'Resume file':j.resume_file,'Cover letter file':j.cover_file,'Applied on':appliedOn(j),Notes:j.notes,'My notes':T(j).notes||''}));
+const rowsFor=()=>shownJobs().map(j=>({ID:j.id,Found:j.found,Company:j.company,Role:j.role,Location:j.location,Pay:j.pay,Source:j.source,'Role fit (0-100)':j.match,'Resume match %':(j.resume_match&&j.resume_match.resume_match)??'','True fit %':(j.resume_match&&j.resume_match.true_fit)??'','Why it fits':j.why,'Gaps / watch-outs':j.gaps,Status:statusOf(j),'Deadline':j.deadline||'','Deadline note':j.deadline_note||'','Job link':j.url,'Resume file':j.resume_file,'Cover letter file':j.cover_file,'Applied on':appliedOn(j),Notes:j.notes,'My notes':T(j).notes||''}));
 addEventListener('claude:export',e=>e.detail.setRows('#jobs',rowsFor().map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v==null?'':String(v)])))));
 function buildXlsx(){
   const P=[];shownJobs().forEach(j=>(j.people||[]).forEach(p=>P.push({Company:j.company,Role:j.role,Name:p.name,Title:p.title,LinkedIn:p.linkedin,'Link type':p.linkedin_verified,'Email (public only)':p.email,'Why this person':p.note,'Connection note':p.message,'Contacted on':contacted(j,p)})));
