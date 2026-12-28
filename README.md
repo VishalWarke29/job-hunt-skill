@@ -110,7 +110,7 @@ Type `/job-hunt` and then:
 | Prepare one job | `apply <job>` or paste the posting |
 | Answer a form | `answers <job>` and a screenshot |
 | Check which jobs are still open | `verify all` |
-| Look for tests and interviews in email | `inbox` |
+| Look for tests, interviews and rejections in email | `inbox` |
 | See what waits on you | `status` |
 | See which jobs close soon | `deadlines` |
 | Find people at a company | `people <company>` |
@@ -131,7 +131,7 @@ All are off until you say yes to each one. Type `/job-hunt schedule`.
 | Job search | Finds new jobs | One for each country |
 | Kit builder | Makes the resumes and letters | One for each country |
 | Contact emails | Finds people for new jobs | Uses Apollo credits |
-| Inbox check | Finds tests, interviews and offers. Marks a test as done when the "thank you for completing" email comes. Marks a job as applied when the company confirms it | Only reads your email |
+| Inbox check | Finds tests, interviews and offers. Marks a test as done when the "thank you for completing" email comes. Marks a job as applied when the company confirms it, and as rejected when the company clearly says no | Only reads your email |
 | Closed-job check | Opens every job each day and takes the closed ones off the list | Your computer must be on, with the desktop app open |
 | Emails | Prepares emails. Sends them only if you allowed that | You choose the days and times |
 
