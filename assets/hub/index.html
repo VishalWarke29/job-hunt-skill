@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job hunt hub</title>
+<meta name="claude:search" content="A personal job search tracker. It lists open roles with a match score, why each fits, the people to contact with a ready connection note, and the tailored resume and cover letter for each company. It also shows the commands that run the search and exports the list to Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: summary strip, then one column of job rows that open into detail; commands and rules below */
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#16202e; --muted:#5b6778; --line:#d8dee8; --accent:#1d5fd1; --accent-soft:#e4edfc;
+  --good:#1a7f4b; --warn:#a15c00; --good-soft:#e2f4ea; --warn-soft:#fbeed7;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151d;--panel:#18202b;--ink:#e8edf4;--muted:#9aa6b8;--line:#2b3646;--accent:#7fb0ff;--accent-soft:#1c2c47;--good:#5fd094;--warn:#f0b35a;--good-soft:#16321f;--warn-soft:#3a2b10}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151d;--panel:#18202b;--ink:#e8edf4;--muted:#9aa6b8;--line:#2b3646;--accent:#7fb0ff;--accent-soft:#1c2c47;--good:#5fd094;--warn:#f0b35a;--good-soft:#16321f;--warn-soft:#3a2b10}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+main{max-width:980px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:28px}
+h1{font:600 30px/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:600 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+a{color:var(--accent)} button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.mono{font-family:var(--mono);font-size:13px}
+/* Next steps: the one loud thing on the page */
+#next{border-radius:12px;padding:0}
+#next.on{background:#ffd21f;color:#1b1400;padding:18px 20px;box-shadow:0 0 0 3px #1b1400}
+#next h2{margin-top:0} #next.on h2{color:#1b1400;font:700 24px/1.2 var(--body);text-transform:none;letter-spacing:0;margin:0 0 12px}
+.nx{background:#fff;color:#1b1400;border-radius:8px;padding:14px 16px;margin-top:10px;display:grid;gap:8px}
+.nx .nh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.nx .jm{color:#5b4f2a}
+.nx b{font-size:18px} .nx p{margin:0;max-width:75ch}
+.nx .kind{background:#1b1400;color:#ffd21f;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
+.nx .due{background:#c4161c;color:#fff;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
+.nx .do{font-weight:600}
+.nx .btn{background:#fff;color:#1b1400;border-color:#1b1400} .nx .btn.primary{background:#1b1400;color:#fff}
+#next .calm{color:var(--muted);margin:0} #next.on .calm{color:#1b1400;margin-top:12px;font-size:14px}
+#next.on #watch .btn,#next.on #ndone .btn{background:#fff;color:#1b1400;border-color:#1b1400}
+#watch{margin-top:12px} #watch ul{margin:6px 0 0;padding-left:20px} #watch li{margin:6px 0} #watch .btn{margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font:600 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+#sync{font-size:13px;color:var(--muted)}
+</style>
+<header class="top">
+  <div>
+    <h1 id="h-title">Job hunt hub</h1>
+    <p class="jm" id="h-other" hidden></p>
+    <p>Apply, download your resume and cover letter, and track every role and contact here.</p>
+    <div id="sync" role="status">Loading your tracking…</div>
+  </div>
+  <button class="btn primary" id="xlsx" hidden>Download Excel tracker</button>
+</header>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.bar .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.bar input,.bar select,.act select,.act input,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.bar input{flex:1;min-width:180px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.job summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.job summary::-webkit-details-marker{display:none}
+.score{font:600 22px/1 var(--display);font-variant-numeric:tabular-nums;text-align:center}
+.score small{display:block;font:400 11px var(--body);color:var(--muted)}
+.jt{font-weight:600} .jm{color:var(--muted);font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.body{border-top:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:10px}
+.act label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+a.btn{text-decoration:none;display:inline-block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.body h3{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.two p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.person{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.person.done{opacity:.7}
+.person .who{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.msg{background:var(--bg);border-radius:6px;padding:8px 10px;font-size:14px;margin:0}
+.people{display:flex;flex-direction:column;gap:8px}
+textarea{width:100%;min-height:60px;resize:vertical}
+.steps{margin:0;padding-left:20px;font-size:14px}
+</style>
+<style>
+.plink{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.plink .mono{word-break:break-all}
+details.prof{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+details.prof>summary{cursor:pointer;font-weight:600}
+.field{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:6px}
+.field:first-of-type{margin-top:10px}
+.field .fh{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+.field pre{background:var(--bg);border-radius:6px;padding:8px 10px;margin:0;font:14px/1.5 var(--body)}
+</style>
+<style>
+.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.cmd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.cmd code{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+.cmd p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+</style>
+<style>
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:12px 16px}
+.note ol{margin:6px 0 0;padding-left:20px} .note li{margin:4px 0}
+details.ctx{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+details.ctx summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;font:13px/1.5 var(--mono);margin:10px 0 0;overflow-x:auto}
+table.log{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}
+table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+</style>
+<style>
+#tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-8px 0 -10px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+#tabs button{flex:none;border:1px solid transparent;background:none;color:var(--muted);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:15px;font-weight:500}
+#tabs button:hover{color:var(--accent)}
+#tabs button[aria-current="true"]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+#tabs .n{margin-left:6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#tabs .n.hot{background:#ffd21f;color:#1b1400;border-radius:99px;padding:1px 7px;font-weight:600}
+.tab{display:flex;flex-direction:column;gap:28px} .tab[hidden]{display:none}
+.stats button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer} .stats button.stat:hover{border-color:var(--accent)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.pick label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.pick select,#mform input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.pick select.on{border-color:var(--accent);background:var(--accent-soft)}
+#li-list .person,#m-list .person{background:var(--panel)}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px} .meter i{display:block;height:100%;background:var(--good)}
+.job summary{grid-template-columns:54px minmax(0,1fr) auto} .job,.person{overflow-wrap:anywhere} @media (max-width:560px){.job summary{grid-template-columns:48px minmax(0,1fr)} .job .pills{grid-column:2;justify-content:flex-start}}
+.txt{white-space:pre-wrap;font:14px/1.5 var(--body);margin:0;background:var(--bg);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere}
+#mform{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+</style>
+<nav id="tabs" aria-label="Sections"></nav>
+<div class="tab" data-tab="today">
+<section id="next" aria-label="Next steps">
+  <h2 id="nx-h">Next steps</h2>
+  <div id="nx-list"></div>
+  <details id="watch" hidden><summary id="nx-ws"></summary><ul id="nx-w"></ul></details>
+  <details id="ndone" hidden><summary id="nx-ds"></summary><ul id="nx-d"></ul></details>
+  <p class="calm" id="nx-c" role="status">Loading…</p>
+</section>
+<section class="stats" aria-label="Summary">
+  <button type="button" class="stat" data-go="jobs:To apply"><b id="s-todo">0</b><span>ready to apply</span></button>
+  <button type="button" class="stat" data-go="jobs:Applied"><b id="s-applied">0</b><span>applied</span></button>
+  <button type="button" class="stat" data-go="jobs:Interviewing"><b id="s-int">0</b><span>interviewing</span></button>
+  <button type="button" class="stat" data-go="jobs:Follow up"><b id="s-follow">0</b><span>need a follow-up</span></button>
+  <button type="button" class="stat" data-go="linkedin:today"><b id="s-people">0</b><span>LinkedIn requests for today</span></button>
+  <div class="stat"><b id="s-run" style="font-size:16px;line-height:1.5">…</b><span>last search (UTC)</span></div>
+</section>
+<section>
+  <h2>Waiting on you</h2>
+  <div class="note">
+    <ol id="h-wait"><li>Nothing is waiting on you.</li></ol>
+  </div>
+</section>
+</div>
+<div class="tab" data-tab="jobs" hidden>
+<section>
+  <h2>Roles</h2>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search company or role" aria-label="Search company or role">
+    <select id="sort" aria-label="Sort roles"><option value="auto">Suggested order</option><option value="match">Best match first</option><option value="new">Newest first</option><option value="applied">Last applied first</option><option value="company">Company A to Z</option></select>
+  </div>
+  <div class="pick" id="pick"></div>
+  <div class="bar" id="filters"></div>
+  <div class="row" style="margin-bottom:8px"><b id="j-count" role="status"></b><button class="btn" type="button" id="f-clear" hidden>Clear filters</button></div>
+  <p class="jm">Only roles with a resume match of <span id="h-min">75</span>% or more are shown, plus every role you applied to.</p>
+  <div id="jobs"><p id="empty">Loading roles…</p></div>
+</section>
+</div>
+<div class="tab" data-tab="linkedin" hidden>
+<section>
+  <h2>LinkedIn today</h2>
+  <p class="jm">You send every request yourself, because LinkedIn bans tools that send for you. The button copies the note and opens the person's page: press Connect, paste, send, then press Sent here.</p>
+  <div id="li-day"></div>
+  <div class="bar" id="li-views"></div>
+  <div class="bar"><input id="li-q" type="search" placeholder="Search person, title or company" aria-label="Search people">
+    <select id="li-src" aria-label="Which companies"><option value="">All companies</option><option value="noyc">Without YC</option><option value="yc">YC only</option></select></div>
+  <div id="li-list" class="people"></div>
+</section>
+<section>
+  <h2>LinkedIn profile text</h2>
+  <details class="prof"><summary>LinkedIn: text to paste, field by field</summary><p class="jm">Paste these yourself. The assistant does not sign in to LinkedIn, because LinkedIn's rules ban automated activity.</p><div id="p-li"></div></details>
+</section>
+</div>
+<div class="tab" data-tab="messages" hidden>
+<section>
+  <h2>Saved messages</h2>
+  <p class="jm">Every ready text in one place: connection notes, YC messages, form answers, emails, and messages you save yourself.</p>
+  <div class="bar" id="m-kinds"></div>
+  <div class="bar"><input id="m-q" type="search" placeholder="Search company, person or words" aria-label="Search messages">
+    <select id="m-src" aria-label="Which companies"><option value="">All companies</option><option value="noyc">Without YC</option><option value="yc">YC only</option></select>
+    <select id="m-use" aria-label="Used or not"><option value="">Used and not used</option><option value="no">Not used yet</option><option value="yes">Used</option></select>
+    <select id="m-sort" aria-label="Sort messages"><option value="match">Best match first</option><option value="new">Newest first</option><option value="company">Company A to Z</option></select></div>
+  <details class="prof"><summary>Save a message of your own</summary><form id="mform">
+    <input id="mf-t" aria-label="Name of the message" placeholder="Name, for example: Reply to a recruiter" maxlength="120" required>
+    <textarea id="mf-x" aria-label="Message text" placeholder="Paste or write the message" maxlength="6000" required></textarea>
+    <div class="row"><button class="btn primary" type="submit" id="mf-b">Save message</button><span class="jm" id="mf-s" role="status"></span></div></form></details>
+  <div id="m-list" class="people"></div>
+</section>
+</div>
+<div class="tab" data-tab="emails" hidden>
+<section>
+  <h2>Personal emails</h2>
+  <p class="jm">Each one is written for one person. A draft waits in your Gmail until you send it or tell the assistant yes.</p>
+  <div id="oq" class="people" style="margin:10px 0"><p class="jm">None yet. Send the assistant: /job-hunt outreach 5</p></div>
+</section>
+<section>
+  <h2>Email list (your Google Sheet)</h2>
+  <div class="plink" id="elist"><b>Emails sheet</b><span class="jm">Loading…</span></div>
+  <p class="jm">People from this sheet show up inside each role under "From your Emails sheet". The assistant adds new rows to the sheet only when you ask, and never sends an email without your yes.</p>
+  <div id="apollo" class="jm" style="margin:8px 0"></div>
+  <div id="ocheck" class="people" style="margin:10px 0"></div>
+  <details class="prof"><summary>Sending log, day by day</summary><div id="olog"><p class="jm">Nothing sent yet.</p></div></details>
+  <p class="jm" id="orules"></p>
+  <div class="row"><input id="esearch" type="search" placeholder="Search the list by company or name" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:inherit"></div>
+  <div id="eres" class="people" style="margin-top:10px"></div>
+</section>
+</div>
+<div class="tab" data-tab="answers" hidden>
+<section>
+  <h2>Saved answers (copy and paste)</h2>
+  <p class="jm">Answers you asked me to keep for application forms. Use the same words every time.</p>
+  <div id="saved-answers" class="people"></div>
+</section>
+<section>
+  <h2>Profiles and resume link</h2>
+  <div class="plink" id="plink"><b>Resume link for YC and other link-only forms</b><span class="jm">Loading…</span></div>
+  <details class="prof"><summary>YC Work at a Startup: profile text and founder note</summary><p class="jm">The exact field names on the YC form could not be checked without signing in. Match each block to the closest field.</p><div id="p-yc"></div></details>
+</section>
+</div>
+<div class="tab" data-tab="more" hidden>
+<section>
+  <h2>Commands (type these to the assistant)</h2>
+  <p class="jm">Nothing starts on its own. Type a command, or ask for the same thing in plain words. Automatic tasks need your yes, one by one.</p>
+  <div class="cmds">
+    <div class="cmd"><code>/job-hunt steps</code><p>Shows every step with its command, and which automatic tasks are on now.</p></div>
+    <div class="cmd"><code>/job-hunt schedule</code><p>Lists the automatic tasks. Add "start", "stop" or "run" and a name. "stop all" turns everything off. Starting always asks first.</p></div>
+    <div class="cmd"><code>/job-hunt company</code><p>Add a company name. Checks every open role on its own site and says which fit and what blocks you. "resume for" plus the name makes one resume for all of them.</p></div>
+    <div class="cmd"><code>/job-hunt lock</code><p>Keeps a resume exactly as it is. No task may change it until you unlock it.</p></div>
+    <div class="cmd"><code>/job-hunt drive</code><p>Saves or renames one of your files in Google Drive and gives you the link.</p></div>
+    <div class="cmd"><code>/job-hunt search</code><p>Check every job board now and add new matching roles here. </p></div>
+    <div class="cmd"><code>/job-hunt resume</code><p>Paste a job description after it. You get a one-page resume named <span id="h-prefix">First_Last</span>_resume_{Company}.pdf.</p></div>
+    <div class="cmd"><code>/job-hunt check</code><p>Checks every open kit: files really there, 1 page, posting saved, nothing out of date. Repairs what it finds. Part of every command that changes a kit.</p></div>
+    <div class="cmd"><code>/job-hunt match</code><p>For one role or all: resume match, true fit, what your resume does not show yet, and the true gaps. Add a company name for one role.</p></div>
+    <div class="cmd"><code>/job-hunt jobright</code><p>Reads your Jobright matches and its daily lists, rules out blocked roles, and queues the good ones. The next search adds each one with its kit.</p></div>
+    <div class="cmd"><code>/job-hunt cover</code><p>Cover letter for a role. Plain story of your experience, no numbers.</p></div>
+    <div class="cmd"><code>/job-hunt people</code><p>Find 3 to 4 people at a company (hiring manager, CEO, CTO), their LinkedIn, public email, and a connection note.</p></div>
+    <div class="cmd"><code>/job-hunt apply</code><p>Full kit for one role: resume, cover letter, people, notes. Saved to this page.</p></div>
+    <div class="cmd"><code>/job-hunt inbox</code><p>Reads your email now for interviews, online assessments, take-home tasks and offers, and puts them at the top of this page.</p></div>
+    <div class="cmd"><code>/job-hunt connect</code><p>Checks Gmail, Google Sheets, Google Drive and Apollo. Says which account each one is on and how to fix one that is off.</p></div>
+    <div class="cmd"><code>/job-hunt sheet</code><p>Re-reads your Emails sheet, removes repeats, refreshes the Email list above. Add "add" plus names to put new people in (same 3 columns, 100 per tab, tabs named Sheet + number). If the sheet is missing, it makes one in the same format.</p></div>
+    <div class="cmd"><code>/job-hunt outreach</code><p>Personal emails, one person at a time, as Gmail drafts with the right resume. Add a number for how many, or "schedule 5 at 8am". Nothing is sent without your yes.</p></div>
+    <div class="cmd"><code>/job-hunt portfolio</code><p>Checks your portfolio against your facts, then updates or redesigns it. You see it before it goes live.</p></div>
+    <div class="cmd"><code>/job-hunt emails</code><p>Needs Apollo connected. Finds verified work emails for the people on a role and writes a short email for each. You send it.</p></div>
+    <div class="cmd"><code>/job-hunt answers</code><p>Paste or screenshot the questions from an application form. You get answers written from your real experience, saved on that role here.</p></div>
+    <div class="cmd"><code>/job-hunt linkedin</code><p>Refresh your LinkedIn profile text, or add "notes" to write missing connection notes for the LinkedIn section. You press Connect and Send yourself.</p></div>
+    <div class="cmd"><code>/job-hunt yc</code><p>Refresh the YC profile text, or write the short note to founders for one YC role.</p></div>
+    <div class="cmd"><code>/job-hunt link</code><p>Update the resume behind your Drive link, or put new resumes in your Drive folder.</p></div>
+    <div class="cmd"><code>/job-hunt context</code><p>Update your experience (new work, new numbers, new projects). Every later resume uses it.</p></div>
+    <div class="cmd"><code>/job-hunt status</code><p>Ask what is waiting on you. The assistant reads the statuses you set on this page.</p></div>
+  </div>
+</section>
+<section>
+  <h2>Search log</h2>
+  <div class="scroll"><table class="log"><thead><tr><th>When (UTC)</th><th>Boards checked</th><th>New</th><th>Notes</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+<section>
+  <h2>Back up or move to another account</h2>
+  <p class="jm">Makes one exact copy of this page's data: roles, resumes, letters, context, settings, schedule and your tracking. It holds personal data, so keep it private. In the new account, add the job-hunt skill, attach the files from every hub and type <code>/job-hunt restore</code>.</p>
+  <div class="row" id="bk"><button class="btn primary" type="button" id="bk-go" data-dl="1" hidden>Make full backup</button><span class="jm" id="bk-msg" role="status"></span></div>
+</section>
+<section>
+  <h2>Your experience context</h2>
+  <details class="ctx"><summary>Show the context file every resume is written from</summary><pre id="ctx">Loading…</pre></details>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function greetMsg(t,to){t=(t||'').trim();if(!t)return t;if(/^(hi|hello|hey|dear)\b/i.test(t))return t;const f=(to||'').trim().split(/\s+/)[0];return (f?'Hi '+f+',':'Hello,')+'\n\n'+t;}
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const STATUSES=['New','Kit ready','Applied','Interviewing','Offer','Rejected','Skipped','Closed'];
+let USER={};const driveResumes=()=>{const id=(USER.drive_resume_folders||{})[USER.country];return id?'https://drive.google.com/drive/folders/'+id:(USER.drive_folder_url||'')};
+let ALERTS=null,DATA={jobs:[],runs:[]},TRACK={},filter='Open',dl=null,db=null,canEdit=false,pending=false;
+const openSet=new Set();
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:null;
+const key=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'_');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const days=d=>d?Math.floor((Date.now()-new Date(d+'T00:00:00Z'))/864e5):null;
+const T=j=>TRACK[key(j.id)]||{};
+const statusOf=j=>T(j).status||j.status||'New';
+const appliedOn=j=>T(j).applied_on||j.applied_on||'';
+const contacted=(j,p)=>(T(j).contacted||{})[p.name]||p.contacted_on||'';
+const needsFollow=j=>statusOf(j)==='Applied'&&days(appliedOn(j))>=7;
+const isOpen=j=>!['Rejected','Skipped','Closed'].includes(statusOf(j));
+
+function lsLoad(){try{return JSON.parse(localStorage.getItem('jobhunt-track')||'{}')}catch(e){return {}}}
+async function save(j,patch){
+  if(!canEdit)return;
+  const k=key(j.id);const cur=Object.assign({},TRACK[k]||{});
+  const doc=Object.assign(cur,patch,{job_id:j.id,company:j.company,role:j.role,updated:new Date().toISOString()});
+  TRACK[k]=doc;render();
+  try{if(db){await db.doc('track/'+k).set(doc)}else{localStorage.setItem('jobhunt-track',JSON.stringify(TRACK))}
+    $('sync').textContent=db?'Saved. The assistant can see your tracking.':'Saved in this browser only.'}
+  catch(e){$('sync').textContent='Could not save that change. Try again.'}
+}
+async function saveFile(path,filename,btn){
+  const old=btn.textContent;
+  try{const r=await fetch(path);if(!r.ok)throw new Error('missing');const blob=await r.blob();await dl.save({filename,data:blob});btn.textContent='Saved'}
+  catch(e){btn.textContent=e&&e.code==='declined'?old:'Could not save. Ask the assistant to send it.'}
+  setTimeout(()=>btn.textContent=old,2500);
+}
+function copyBtn(text,label){const b=el('button','btn',label);b.type='button';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch(e){b.textContent='Select the text and copy'}setTimeout(()=>b.textContent=label,1800)});return b}
+function link(href,text,cls){const u=safeUrl(href);if(!u)return el('span','jm',text);const a=el('a',cls||null,text);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function pillFor(st){return el('span','pill '+(['Kit ready','Applied','Interviewing','Offer'].includes(st)?'good':['Rejected','Skipped','Closed'].includes(st)?'warn':''),st)}
+
+// Roles under 75% resume match are not shown until he has applied to them
+const isHidden=j=>!!j.hidden&&['New','Kit ready'].includes(statusOf(j));
+const shownJobs=()=>DATA.jobs.filter(j=>!isHidden(j));
+
+function drawStats(){const all=shownJobs();
+  $('s-todo').textContent=all.filter(j=>statusOf(j)==='Kit ready').length;
+  $('s-applied').textContent=all.filter(j=>statusOf(j)==='Applied').length;
+  $('s-int').textContent=all.filter(j=>['Interviewing','Offer'].includes(statusOf(j))).length;
+  $('s-follow').textContent=all.filter(needsFollow).length;
+  $('s-run').textContent=(DATA.runs&&DATA.runs.length)?DATA.runs[DATA.runs.length-1].when:'not yet';
+}
+
+/* ---------- sections, filters, LinkedIn today, saved messages ---------- */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const TABS=[['today','Today'],['jobs','Jobs'],['linkedin','LinkedIn'],['messages','Messages'],['emails','Emails'],['answers','Answers and profile'],['more','Commands and log']];
+let tab=TABS.some(t=>t[0]===lsGet('jobhunt-tab'))?lsGet('jobhunt-tab'):'today',COUNT={};
+function setTab(t,quiet){tab=t;if(!quiet)lsSet('jobhunt-tab',t);document.querySelectorAll('.tab').forEach(d=>{d.hidden=d.dataset.tab!==t});drawTabs();if(!quiet){render();if($('tabs').getBoundingClientRect().top<=0)$('tabs').scrollIntoView()}}
+function drawTabs(){const n=$('tabs');if(!n.children.length)TABS.forEach(([k,l])=>{const b=el('button',null,l);b.type='button';b.dataset.k=k;b.append(el('span','n',''));b.addEventListener('click',()=>setTab(k));n.append(b)});
+  [...n.children].forEach(b=>{const on=b.dataset.k===tab;b.setAttribute('aria-current',String(on));const c=COUNT[b.dataset.k],s=b.lastChild;s.textContent=c?c:'';s.className='n'+(b.dataset.k==='today'&&c?' hot':'');s.hidden=!c})}
+const isYCJob=j=>/ycombinator\.com|workatastartup\.com/.test(j.url||'')||/\bYC\b|Y Combinator/.test(j.source||'');
+const srcOf=j=>isYCJob(j)?'yc':/amazon/i.test(j.company)?'amazon':/a16z|speedrun|hacker news|\bHN\b|wellfound|instahyre|cutshort|simplify|jobright|linkedin|indeed|naukri|hirist|tarve|jobicy|remote ok|built in/i.test(j.source||'')?'board':'site';
+const CITY={'Bangalore':'Bengaluru','New York City':'New York','NYC':'New York','San Francisco Bay Area':'San Francisco','SF':'San Francisco','Gurgaon':'Gurugram','New Delhi':'Delhi'},ALIAS={'Bengaluru':/bengaluru|bangalore/i,'New York':/new york|nyc|brooklyn/i,'San Francisco':/san francisco|\bSF\b/i,'Gurugram':/gurugram|gurgaon/i};
+const cityRe=c=>ALIAS[c]||new RegExp('\\b'+c.replace(/[^\p{L} ]/gu,'')+'\\b','iu');
+function cities(all){const n={};all.forEach(j=>{let c=String(j.location||'').split(/[,;(/]| or | and /)[0].replace(/^.*:/,'').trim();c=CITY[c]||c;if(/^\p{Lu}[\p{L} .'-]{2,24}$/u.test(c)&&!/remote|hybrid|^(india|united states|united kingdom|germany|europe|usa|us|uk|in|fully|multiple|anywhere|offices?)$/i.test(c))n[c]=(n[c]||0)+1});return Object.keys(n).filter(c=>n[c]>=3).sort((a,b)=>n[b]-n[a]||a.localeCompare(b)).slice(0,12)}
+const rmOf=j=>(j.resume_match&&j.resume_match.resume_match)||j.match||0,warned=j=>!!(j.resume_match&&(j.resume_match.blocked||[]).length);
+const FN={src:(j,v)=>v==='noyc'?!isYCJob(j):srcOf(j)===v,place:(j,v)=>v==='remote'?/remote/i.test(j.location||''):v==='onsite'?!/remote/i.test(j.location||''):cityRe(v).test(j.location||''),min:(j,v)=>rmOf(j)>=+v,age:(j,v)=>{const d=days(String(j.found||'').slice(0,10));return d!=null&&d<+v},
+  only:(j,v)=>v==='clean'?!warned(j):v==='warn'?warned(j):v==='people'?(j.people||[]).some(p=>!contacted(j,p)):v==='answers'?!!(j.form_answers||[]).length:v==='kit'?!!j.resume_file:v==='nokit'?!j.resume_file:v==='notes'?!!T(j).notes:j.track===v};
+let F={src:'',place:'',min:'',age:'',only:''};try{const o=JSON.parse(lsGet('jobhunt-filters')||'{}');Object.keys(F).forEach(k=>{if(typeof o[k]==='string')F[k]=o[k]})}catch(e){}
+const passes=(j,skip)=>Object.keys(F).every(k=>k===skip||!F[k]||FN[k](j,F[k]));
+const clearFilters=()=>{Object.keys(F).forEach(k=>F[k]='');lsSet('jobhunt-filters','{}');$('q').value=''};
+function drawPick(all,inView){const box=$('pick');if(box.contains(document.activeElement)&&document.activeElement.dataset.live)return;
+  const O={src:['Where from',[['','All sources'],['noyc','Without YC'],['yc','YC only'],['amazon','Amazon'],['site','Company sites'],['board','Job boards']]],
+    place:['Place',[['','All places'],['remote','Remote'],['onsite','Not remote'],...cities(all).map(c=>[c,c])]],
+    min:['Resume match',[['','Any match'],['80','80% or more'],['85','85% or more'],['90','90% or more'],['95','95% or more']]],
+    age:['Found',[['','Any day'],['1','Today'],['3','Last 3 days'],['7','Last 7 days']]],
+    only:['Show only',[['','Everything'],['clean','No warnings'],['warn','With a warning'],['people','People left to contact'],['answers','Saved form answers'],['kit','Resume ready'],['nokit','Resume missing'],['notes','With my notes'],...[...new Set(all.map(j=>j.track).filter(Boolean))].sort().map(t=>[t,t+' roles'])]]};
+  const had=document.activeElement&&document.activeElement.id;box.replaceChildren();
+  Object.keys(O).forEach(k=>{const base=inView.filter(j=>passes(j,k)),l=el('label',null,O[k][0]),s=el('select');s.id='f-'+k;
+    O[k][1].forEach(([v,t])=>{const n=v?base.filter(j=>FN[k](j,v)).length:base.length;if(v&&!n&&F[k]!==v)return;const o=el('option',null,t+' ('+n+')');o.value=v;if(F[k]===v)o.selected=true;s.append(o)});
+    if(F[k]&&s.value!==F[k]){F[k]=''}s.className=F[k]?'on':'';s.addEventListener('change',()=>{F[k]=s.value;lsSet('jobhunt-filters',JSON.stringify(F));render()});l.append(s);box.append(l)});
+  if(/^f-/.test(had||''))$(had)&&$(had).focus()}
+const orderBy=(sort,view)=>{const m=(a,b)=>rmOf(b)-rmOf(a)||(b.match||0)-(a.match||0)||a.company.localeCompare(b.company);
+  if(sort==='company')return(a,b)=>a.company.localeCompare(b.company)||m(a,b);if(sort==='new')return(a,b)=>String(b.found||'').localeCompare(String(a.found||''))||m(a,b);
+  if(sort==='applied'||(sort==='auto'&&['Applied','Interviewing'].includes(view)))return(a,b)=>appliedOn(b).localeCompare(appliedOn(a))||m(a,b);
+  if(sort==='auto'&&view==='Follow up')return(a,b)=>appliedOn(a).localeCompare(appliedOn(b))||m(a,b);return m};
+function openJob(j){clearFilters();filter='All';$('q').value=j.company;openSet.add(j.id);setTab('jobs')}
+
+// LinkedIn: one entry per person and company. Sent = contacted date, later steps in the job's `li` map.
+const liOf=(j,p)=>(T(j).li||{})[p.name]||{};
+const setPerson=(j,p,date,step)=>{const c=Object.assign({},T(j).contacted||{}),l=Object.assign({},T(j).li||{});if(date!=null)c[p.name]=date;l[p.name]=step?{step,on:today()}:{};save(j,{contacted:c,li:l})};
+const STAGE={'Interviewing':0,'Offer':0,'Applied':1};
+function people(){const by={};shownJobs().forEach(j=>(j.people||[]).forEach(p=>{if(!p.name)return;const k=(p.name+'|'+j.company).toLowerCase(),e={j,p,date:contacted(j,p),step:liOf(j,p).step||'',on:liOf(j,p).on||'',live:isOpen(j)&&!/apply only on the form/i.test(j.notes||''),stage:STAGE[statusOf(j)]??2,direct:/linkedin\.com\/in\//.test(p.linkedin||'')};
+    const o=by[k];if(!o||(!!(e.date||e.step)>!!(o.date||o.step))||(!!(e.date||e.step)===!!(o.date||o.step)&&(e.live-o.live||o.stage-e.stage||!!p.message-!!o.p.message)>0))by[k]=e}));
+  return Object.values(by).sort((a,b)=>a.stage-b.stage||b.direct-a.direct||rmOf(b.j)-rmOf(a.j)||a.j.company.localeCompare(b.j.company)||a.p.name.localeCompare(b.p.name))}
+const perDay=()=>Math.min(20,Math.max(1,+USER.linkedin_per_day||10));
+function liSplit(){const P=people(),td=today(),V={left:P.filter(e=>e.live&&!e.date&&!e.step&&e.p.message),wait:P.filter(e=>e.date&&!e.step).sort((a,b)=>b.date.localeCompare(a.date)),yes:P.filter(e=>e.step==='accepted').sort((a,b)=>b.on.localeCompare(a.on)),fin:P.filter(e=>e.step==='messaged').sort((a,b)=>b.on.localeCompare(a.on)),skip:P.filter(e=>e.step==='skipped')};
+  V.sent=P.filter(e=>e.date===td).length;const n={};V.today=V.left.filter(e=>(n[e.j.company]=(n[e.j.company]||0)+1)<=2).slice(0,Math.max(0,perDay()-V.sent));return V}
+const roleName=r=>String(r||'').replace(/\s*\([^)]*\)/g,'').split(/ [-–|] /)[0].trim();
+const followText=e=>e.p.followup||greetMsg((e.stage<2?'Thank you for connecting. I applied for the '+roleName(e.j.role)+' role at '+e.j.company+' and I am excited about it.':'Thank you for connecting. I am interested in the '+roleName(e.j.role)+' role at '+e.j.company+'.')+' If you have a minute, I would be glad to hear what the team looks for in this role. I am happy to send my resume.',e.p.name);
+const liUrl=e=>safeUrl(e.p.linkedin)||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(e.p.name+' '+e.j.company);
+let liView='today',liMax=25,mKind='',mMax=25;
+function btn(t,cls,fn,dis){const b=el('button','btn'+(cls?' '+cls:''),t);b.type='button';b.disabled=!!dis;b.addEventListener('click',fn);return b}
+function openCopy(text,href,label){const u=safeUrl(href);if(!u)return copyBtn(text,'Copy note');const a=link(u,label,'btn primary');a.addEventListener('click',()=>{try{navigator.clipboard.writeText(text).then(()=>{a.textContent='Note copied'},()=>{a.textContent='Opened. Copy the note by hand'});setTimeout(()=>{a.textContent=label},2500)}catch(e){}});return a}
+const srcPass=(j,v)=>!v||(v==='yc')===isYCJob(j);
+function more(list,max,fn){return list.length>max?btn('Show 25 more ('+(list.length-max)+' left)','',fn):null}
+function renderLI(V){
+  const N=perDay(),day=$('li-day'),m=el('div','meter'),i=el('i');i.style.width=Math.min(100,V.sent/N*100)+'%';m.append(i);
+  day.replaceChildren(el('b',null,V.sent+' of '+N+' sent today'),m);
+  const names=[['today','Today',V.today],['left','Everyone left',V.left],['wait','Sent, waiting',V.wait],['yes','Accepted, write to them',V.yes],['fin','Finished',V.fin],['skip','Skipped',V.skip]],bar=$('li-views');bar.replaceChildren();
+  names.forEach(([k,t,L])=>{const b=btn(t+' ('+L.length+')','',()=>{liView=k;liMax=25;render()});b.setAttribute('aria-pressed',String(k===liView));bar.append(b)});
+  const q=$('li-q').value.trim().toLowerCase(),L=V[liView].filter(e=>srcPass(e.j,$('li-src').value)&&(!q||(e.p.name+' '+(e.p.title||'')+' '+e.j.company+' '+e.j.role).toLowerCase().includes(q))),box=$('li-list');box.replaceChildren();
+  if(!L.length)box.append(el('p','jm',q||$('li-src').value?'No one matches here. Clear the search to see the rest.':{today:V.sent>=N?'Done for today. New people show here tomorrow.':'No one is left to contact. New people arrive with new jobs.',left:'No one is left to contact.',wait:'No request is waiting. Press Sent after you send one.',yes:'When someone accepts, press Accepted under "Sent, waiting". Your next message shows here.',fin:'No finished conversations yet.',skip:'No one is skipped.'}[liView]));
+  L.slice(0,liMax).forEach(e=>{const {j,p}=e,c=el('div','person'),w=el('div','who'),n=el('div');n.append(el('b',null,p.name),el('span','jm',' · '+(p.title||'')));const r=el('div','row');if(e.stage<2)r.append(el('span','pill good',statusOf(j)));r.append(el('span','pill',isYCJob(j)?'YC':rmOf(j)+'% match'));w.append(n,r);
+    c.append(w,el('div','jm',j.company+', '+j.role+(e.date?' · sent '+e.date:'')));
+    const talk=['yes','fin'].includes(liView),text=talk?followText(e):(p.message||'');c.append(el('p','txt',text));const a=el('div','row'),no=!canEdit;
+    if(['today','left'].includes(liView)){a.append(openCopy(text,liUrl(e),e.direct?'Copy note and open profile':'Copy note and find on LinkedIn'),btn('Sent','',()=>setPerson(j,p,today(),''),no),btn('Skip','',()=>setPerson(j,p,null,'skipped'),no));a.append(el('span',text.length>200?'pill warn':'jm',text.length+' characters'+(text.length>200?', trim to 200':'')))}
+    else if(liView==='wait')a.append(btn('Accepted','primary',()=>setPerson(j,p,null,'accepted'),no),link(liUrl(e),'Open LinkedIn','btn'),btn('Undo: not sent','',()=>setPerson(j,p,'',''),no));
+    else if(liView==='yes')a.append(openCopy(text,liUrl(e),'Copy message and open LinkedIn'),btn('Message sent','',()=>setPerson(j,p,null,'messaged'),no),btn('Back to waiting','',()=>setPerson(j,p,null,''),no));
+    else if(liView==='fin')a.append(copyBtn(text,'Copy message'),btn('Back to accepted','',()=>setPerson(j,p,null,'accepted'),no));
+    else a.append(btn('Put back on the list','',()=>setPerson(j,p,null,''),no));
+    a.append(btn('Open job','',()=>openJob(j)));c.append(a);box.append(c)});
+  const b=more(L,liMax,()=>{liMax+=25;render()});if(b)box.append(b)}
+
+let QUEUE=[];
+function allMsgs(){const M=[];shownJobs().forEach(j=>{const st=statusOf(j),used=['Applied','Interviewing','Offer','Rejected'].includes(st),b={j,company:j.company,role:j.role,match:rmOf(j),found:String(j.found||'')};
+    (j.people||[]).forEach(p=>{if(p.message)M.push({...b,kind:'Connection notes',to:p.name,text:p.message,used:!!contacted(j,p)});if(p.email_body)M.push({...b,kind:'Emails',to:p.name,title:p.email_subject,text:p.email_body,used:!!contacted(j,p)})});
+    if(j.yc_note)M.push({...b,kind:'YC messages',to:j.yc_note_to,text:greetMsg(j.yc_note,j.yc_note_to),used});
+    (j.form_answers||[]).forEach(x=>{if(x.a)M.push({...b,kind:'Form answers',title:x.q,text:x.a,used,flag:/gap|needs/.test(x.state||'')?x.state:''})})});
+  QUEUE.forEach(e=>M.push({kind:'Emails',company:e.company||'',role:'',to:e.name,title:e.subject,text:e.body||'',match:0,found:e.send_on||'',used:['sent','replied','bounced','stopped'].includes(e.state)}));
+  (USER.saved_answers||[]).forEach(x=>M.push({kind:'Saved answers',company:'',role:'',title:x.q,text:x.a,match:101,found:'',used:false,always:1}));
+  Object.values(TRACK).forEach(t=>{if(t.kind==='message'&&t.status!=='Deleted')M.push({kind:'My messages',company:'',role:'',title:t.title,text:t.text||'',match:102,found:(t.updated||'').slice(0,10),used:false,always:1,own:t})});return M}
+function renderMsgs(M){
+  const q=$('m-q').value.trim().toLowerCase(),src=$('m-src').value,use=$('m-use').value,sort=$('m-sort').value;
+  const base=M.filter(m=>(!src||(m.j?srcPass(m.j,src):false))&&(!use||(!m.always&&(use==='yes')===m.used))&&(!q||(m.company+' '+m.role+' '+(m.to||'')+' '+(m.title||'')+' '+m.text).toLowerCase().includes(q)));
+  const K=['My messages','Saved answers','Connection notes','YC messages','Form answers','Emails'],bar=$('m-kinds');bar.replaceChildren();
+  [['','All'],...K.map(k=>[k,k])].forEach(([k,t])=>{const n=k?base.filter(m=>m.kind===k).length:base.length;const b=btn(t+' ('+n+')','',()=>{mKind=k;mMax=25;render()});b.setAttribute('aria-pressed',String(k===mKind));bar.append(b)});
+  const by=(a,b)=>K.indexOf(a.kind)-K.indexOf(b.kind),L=base.filter(m=>!mKind||m.kind===mKind).sort(sort==='company'?(a,b)=>!a.company-!b.company||a.company.localeCompare(b.company)||by(a,b):sort==='new'?(a,b)=>b.found.localeCompare(a.found)||a.company.localeCompare(b.company)||by(a,b):(a,b)=>b.match-a.match||a.company.localeCompare(b.company)||by(a,b));
+  const box=$('m-list');box.replaceChildren();if(!L.length)box.append(el('p','jm','No message matches. Change the filters or clear the search.'));
+  L.slice(0,mMax).forEach(m=>{const c=el('div','person'),w=el('div','who'),n=el('div');n.append(el('b',null,m.company||m.title||m.kind),el('span','jm',[m.role,m.to?'to '+m.to:''].filter(Boolean).map(x=>' · '+x).join('')));const r=el('div','row');r.append(el('span','pill',m.kind));if(!m.always)r.append(el('span',m.used?'pill good':'pill warn',m.used?'Used':'Not used yet'));w.append(n,r);c.append(w);
+    if(m.company&&m.title)c.append(el('div','jt',m.title));c.append(el('p','txt',m.text));const a=el('div','row');a.append(copyBtn(m.text,'Copy'),el('span','jm',m.text.length+' characters'));if(m.flag)a.append(el('span','pill warn',m.flag));if(m.j)a.append(btn('Open job','',()=>openJob(m.j)));
+    if(m.own){const d=btn('Remove','',()=>{if(d.textContent==='Remove'){d.textContent='Press again to remove';setTimeout(()=>{d.textContent='Remove'},3000);return}saveOwn(Object.assign({},m.own,{status:'Deleted'}))},!canEdit);a.append(d)}c.append(a);box.append(c)});
+  const b=more(L,mMax,()=>{mMax+=25;render()});if(b)box.append(b)}
+async function saveOwn(doc){const k=doc.job_id,old=TRACK[k];doc.updated=new Date().toISOString();TRACK[k]=doc;render();try{if(db)await db.doc('track/'+k).set(doc);else localStorage.setItem('jobhunt-track',JSON.stringify(TRACK));return true}catch(e){if(old)TRACK[k]=old;else delete TRACK[k];render();return false}}
+$('mform').addEventListener('submit',async e=>{e.preventDefault();const t=$('mf-t').value.trim(),x=$('mf-x').value.trim(),s=$('mf-s');if(!t||!x)return;if(!canEdit){s.textContent='Your saved data is still loading. Press Save again in a few seconds.';return}
+  const ok=await saveOwn({job_id:'msg-'+Date.now(),kind:'message',title:t,text:x,status:'Saved'});s.textContent=ok?'Saved under My messages.':'Could not save. Your text is still here, press Save again.';if(ok){$('mf-t').value='';$('mf-x').value=''}});
+['li-q','li-src'].forEach(i=>$(i).addEventListener('input',()=>{liMax=25;render()}));['m-q','m-src','m-use','m-sort'].forEach(i=>$(i).addEventListener('input',()=>{mMax=25;render()}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const [t,v]=b.dataset.go.split(':');if(t==='jobs'){clearFilters();filter=v}else if(t==='linkedin')liView=v;setTab(t)}));
+function renderExtra(){const V=liSplit(),M=allMsgs(),items=(ALERTS&&ALERTS.items)||[];$('s-people').textContent=V.today.length;
+  COUNT={today:items.filter(a=>{const s=(TRACK[aKey(a)]||{}).status;return !(s==='Done'||(a.state==='done'&&s!=='Open'))&&(a.state==='open'||a.state==='done')}).length,jobs:shownJobs().filter(isOpen).length,linkedin:V.today.length,messages:M.length};drawTabs();if(tab==='linkedin')renderLI(V);if(tab==='messages')renderMsgs(M)}
+function render(){renderNext();renderExtra();
+  const f0=document.activeElement;
+  if(f0&&f0.closest&&f0.closest('#jobs')&&/TEXTAREA|INPUT/.test(f0.tagName)&&f0.type!=='checkbox'){pending=true;return}
+  pending=false;
+  const all=shownJobs();
+  drawStats();
+  const groups=[['Open',isOpen],['To apply',j=>['New','Kit ready'].includes(statusOf(j))],['Applied',j=>statusOf(j)==='Applied'],['Interviewing',j=>['Interviewing','Offer'].includes(statusOf(j))],['Follow up',needsFollow],['Closed',j=>!isOpen(j)],['All',()=>true]];
+  const q=$('q').value.trim().toLowerCase(),sort=$('sort').value,hit=j=>!q||(j.company+' '+j.role+' '+(j.location||'')+' '+(j.source||'')).toLowerCase().includes(q);
+  const view=groups.find(g=>g[0]===filter)[1];drawPick(all,all.filter(view).filter(hit));
+  const pool=all.filter(j=>passes(j)&&hit(j));
+  const f=$('filters');f.replaceChildren();
+  groups.forEach(([name,fn])=>{const b=el('button','btn',name+' ('+pool.filter(fn).length+')');b.type='button';b.setAttribute('aria-pressed',String(name===filter));b.addEventListener('click',()=>{filter=name;render()});f.append(b)});
+  const shown=pool.filter(view).sort(orderBy(sort,filter));
+  const some=q||Object.values(F).some(Boolean);$('j-count').textContent=shown.length+(shown.length===1?' role':' roles')+' shown';$('f-clear').hidden=!some;
+  const box=$('jobs');box.replaceChildren();
+  if(!all.length){box.append(el('p','jm','No roles yet. Type /job-hunt search to the assistant.'))}
+  else if(!shown.length){box.append(el('p','jm',some?'No role matches these filters. Press Clear filters to see the rest.':'Nothing in this view.'))}
+  shown.forEach(j=>{
+    const st=statusOf(j),ao=appliedOn(j);
+    const d=el('details','job');d.open=openSet.has(j.id);
+    d.addEventListener('toggle',()=>{if(d.open){openSet.add(j.id);fill()}else openSet.delete(j.id)});
+    const s=el('summary');
+    const RM=j.resume_match&&typeof j.resume_match==='object'?j.resume_match:null;const sc=el('div','score',String(RM?RM.resume_match:(j.match??'')));sc.append(el('small',null,RM?'resume match':'role fit'));if(RM)sc.append(el('small',null,'role fit '+(j.match??'')));
+    const mid=el('div');mid.append(el('div','jt',j.company+' · '+j.role),el('div','jm',[j.location,j.pay,j.source,'found '+(j.found||'')].filter(Boolean).join(' · ')));
+    const pills=el('div','pills');pills.append(pillFor(st));if(RM&&RM.blocked&&RM.blocked.length)pills.append(el('span','pill warn','Check first'));
+    if(needsFollow(j))pills.append(el('span','pill warn','Follow up, '+days(ao)+' days'));
+    else if(st==='Applied'&&ao)pills.append(el('span','pill','applied '+ao));
+    s.append(sc,mid,pills);
+    const b=el('div','body');let filled=false;const fill=()=>{if(filled)return;filled=true;
+
+    const act=el('div','act');
+    if(j.link_state!=='404'){const apply=link(j.url,'Apply now ↗','btn primary');act.append(apply)}else act.append(el('span','pill warn','Posting gone'));
+    if(!['Applied','Interviewing','Offer'].includes(st)){const m=el('button','btn','Mark as applied');m.type='button';m.disabled=!canEdit;m.addEventListener('click',()=>save(j,{status:'Applied',applied_on:today()}));act.append(m)}
+    const sl=el('label',null,'Status ');const sel=el('select');sel.id='st-'+key(j.id);STATUSES.forEach(x=>{const o=el('option',null,x);o.value=x;if(x===st)o.selected=true;sel.append(o)});sel.disabled=!canEdit;
+    sel.addEventListener('change',()=>{const p={status:sel.value};if(sel.value==='Applied'&&!ao)p.applied_on=today();save(j,p)});sl.append(sel);act.append(sl);
+    const dlb=el('label',null,'Applied on ');const di=el('input');di.type='date';di.id='ao-'+key(j.id);di.value=ao;di.disabled=!canEdit;di.addEventListener('change',()=>save(j,{applied_on:di.value}));dlb.append(di);act.append(dlb);
+    b.append(act);
+
+    const files=el('div','row');
+    const RF=String(j.resume_file||'').split('/').pop(),CF=String(j.cover_file||'').split('/').pop(),KC=j.kit_check||null;
+    if(KC&&KC.where==='drive'){files.append(el('span','jm','You applied with this kit. The files are kept in Google Drive.'),link(driveResumes(),'Open the Drive folder ↗','btn'),el('span','jm mono',RF))}
+    else
+    if(j.resume_file||j.cover_file){
+      if(j.resume_file){const r=el('button','btn','Download resume');r.type='button';r.hidden=!dl;r.dataset.dl='1';r.addEventListener('click',()=>saveFile('resumes/'+RF,RF,r));files.append(r)}
+      if(j.cover_file){const c=el('button','btn','Download cover letter');c.type='button';c.hidden=!dl;c.dataset.dl='1';c.addEventListener('click',()=>saveFile('cover_letters/'+CF,CF,c));files.append(c)}
+      const nd=el('span','jm','Downloads are not available in this view. Ask the assistant to send the files.');nd.dataset.nodl='1';nd.hidden=!!dl;files.append(nd);
+      files.append(el('span','jm mono',RF));if(KC)files.append(el('span',KC.ok?'pill good':'pill warn',KC.ok?'Kit checked '+KC.checked:'Kit needs repair: '+(KC.problems||[]).join('; ')));
+    }else{
+      const cmd='/job-hunt apply '+j.company+' - '+j.role;
+      files.append(el('span','jm','No resume or cover letter yet. Send this to the assistant:'),el('span','mono',cmd),copyBtn(cmd,'Copy command'));
+    }
+    b.append(files);
+
+    if((j.form_answers||[]).length){const fa=el('div');fa.append(el('h3',null,'Application form answers'));j.form_answers.forEach(x=>{const w=el('div','person');w.append(el('b',null,x.q||''));const pre=el('pre','msg',x.a||'');pre.style.whiteSpace='pre-wrap';pre.style.font='14px/1.5 var(--body)';w.append(pre);const r=el('div','row');r.append(copyBtn(x.a||'','Copy answer'),el('span',/gap|needs/.test(x.state||'')?'pill warn':'jm',(x.state||'')+' · '+(x.a||'').length+' characters'));w.append(r);fa.append(w)});fa.lastChild&&(fa.style.display='flex',fa.style.flexDirection='column',fa.style.gap='8px');b.append(fa)}
+    const isYC=isYCJob(j);
+    if(j.yc_note){const ycText=greetMsg(j.yc_note,j.yc_note_to);const yn=el('div');yn.append(el('h3',null,'Message for the YC form'+(j.yc_note_to?' (written to '+j.yc_note_to+')':'')));const pre=el('pre','msg',ycText);pre.style.whiteSpace='pre-wrap';pre.style.font='14px/1.5 var(--body)';yn.append(pre);const r=el('div','row');r.append(copyBtn(ycText,'Copy message'),el('span','jm',ycText.length+' characters. Includes your resume link. Change the first name if the YC box names someone else, and put a line or two in your own words.'));yn.append(r);b.append(yn)}
+    else if(isYC){const cmd='/job-hunt yc '+j.company+' - '+j.role;const r=el('div','row');r.append(el('span','jm','No message for the YC form yet. Send this to the assistant:'),el('span','mono',cmd),copyBtn(cmd,'Copy command'));b.append(r)}
+    const how=el('div');how.append(el('h3',null,'How to apply'));const ol=el('ol','steps');
+    ['Open the posting with Apply now and check it is still open.',...(isYC?['On YC, paste the message for the YC form into the box and send it.']:[]),j.resume_file?'Download the resume and cover letter and upload them.':'Get the kit from the assistant with the command above, then upload it.','Send the connection notes below to the people listed.','Press Mark as applied so the tracker stays right.'].forEach(t=>ol.append(el('li',null,t)));how.append(ol);b.append(how);
+
+    const two=el('div','two');
+    if(RM){const r=el('div');r.append(el('h3',null,'Resume against the posting'));const L=a=>a&&a.length?a.join(', '):'none';if(RM.blocked&&RM.blocked.length)r.append(el('p',null,'Check first: '+RM.blocked.join('. ')+'. Read the gaps note before you apply.'));r.append(el('p',null,'Resume match '+RM.resume_match+'%'+(RM.before!=null&&RM.before!==RM.resume_match?' (was '+RM.before+'%)':'')+': the weighted share of the '+RM.requirements+' requirements taken from this posting that your resume shows. True fit '+RM.true_fit+'%: the most the resume can honestly show. The role fit score ('+(j.match??'')+') is a separate first estimate of the job itself.'),el('p',null,'You have it, but the resume does not show it yet: '+L(RM.held_not_shown)+'.'),el('p',null,'Only in the skills line, no point backs it: '+L(RM.skills_line_only)+'.'),el('p',null,'True gaps, never added to the resume: '+L(RM.true_gaps)+'.'));b.append(r)}
+    const w=el('div');w.append(el('h3',null,'Why it fits'),el('p',null,j.why||''));
+    const g=el('div');g.append(el('h3',null,'Gaps and watch-outs'),el('p',null,j.gaps||''));
+    two.append(w,g);b.append(two);
+    if(j.link_checked){const lc=el('div','row');lc.append(el('span','pill '+(j.link_state==='open'?'good':'warn'),j.link_state==='open'?'Link opened on '+j.link_checked:j.link_state==='404'?'Posting gone (404) on '+j.link_checked:j.link_state==='moved'?'Link replaced on '+j.link_checked:'Link not checkable'));if(j.similar_role_url)lc.append(link(j.similar_role_url,'Similar role at this company'));b.append(lc)}
+    if(j.track){const tr=el('div','row');tr.append(el('span','pill good',j.track+' track'));b.append(tr)}
+    if(j.notes)b.append(el('div','jm',j.notes));
+
+    {const m=sheetFor(j.company);if(m.length){const sh=el('div');sh.append(el('h3',null,'From your Emails sheet ('+m.length+')'));const sl=el('div','people');m.slice(0,8).forEach(c=>sl.append(sheetCard(c)));sh.append(sl);if(m.length>8)sh.append(el('div','jm',(m.length-8)+' more in the sheet. Search the company name in the Email list section.'));b.append(sh)}}
+    if((j.people||[]).length){
+      const ph=el('div');ph.append(el('h3',null,'People to contact'));
+      const pl=el('div','people');
+      j.people.forEach((p,pi)=>{
+        const c0=contacted(j,p);
+        const card=el('div','person'+(c0?' done':''));const who=el('div','who');
+        const nm=el('div');nm.append(el('b',null,p.name),el('span','jm',' · '+(p.title||'')));
+        const links=el('div','row');
+        links.append(link(p.linkedin,p.linkedin_verified==='profile'?'LinkedIn profile':'Find on LinkedIn'));
+        if(p.other_link)links.append(link(p.other_link,'Company page'));
+        if(p.email){links.append(el('span','mono',p.email),copyBtn(p.email,'Copy email'));if(p.email_source)links.append(el('span','jm',(p.email_source==='apollo'?'Apollo':'public page')+(p.email_status?', '+p.email_status:'')))}
+        who.append(nm,links);card.append(who);
+        if(p.note)card.append(el('div','jm',p.note));
+        card.append(el('p','msg',p.message||''));
+        if(p.email_body){const eb=el('div');eb.append(el('div','jm','Email draft'+(p.email_subject?' · Subject: '+p.email_subject:'')));const pre=el('pre','msg',p.email_body);pre.style.whiteSpace='pre-wrap';pre.style.font='14px/1.5 var(--body)';eb.append(pre);const r=el('div','row');if(p.email_subject)r.append(copyBtn(p.email_subject,'Copy subject'));r.append(copyBtn(p.email_body,'Copy email text'));eb.append(r);card.append(eb)}
+        const a2=el('div','row');a2.append(copyBtn(p.message||'','Copy note'));const ml=(p.message||'').length;a2.append(el('span',ml>200?'pill warn':'jm',ml+' characters'+(ml>200?', trim to 200 for a free account':'')));
+        const lb=el('label','jm');const cb=el('input');cb.type='checkbox';cb.id='c-'+key(j.id)+'-'+pi;cb.checked=!!c0;cb.disabled=!canEdit;
+        cb.addEventListener('change',()=>{const m=Object.assign({},T(j).contacted||{});m[p.name]=cb.checked?today():'';save(j,{contacted:m})});
+        lb.append(cb,document.createTextNode(c0?' Contacted '+c0:' Mark as contacted'));a2.append(lb);
+        card.append(a2);pl.append(card);
+      });
+      ph.append(pl);b.append(ph);
+    }
+    const nt=el('div');const nl=el('h3',null,'Your notes');const ta=el('textarea');ta.id='n-'+key(j.id);ta.value=T(j).notes||'';ta.placeholder='Referral, recruiter reply, interview date…';ta.disabled=!canEdit;ta.setAttribute('aria-label','Your notes for '+j.company);
+    ta.addEventListener('change',()=>save(j,{notes:ta.value}));ta.addEventListener('blur',()=>{if(pending)setTimeout(render,0)});
+    nt.append(nl,ta);b.append(nt);
+    };if(d.open)fill();d.append(s,b);box.append(d);
+  });
+  const log=$('log');log.replaceChildren();
+  (DATA.runs||[]).slice().reverse().slice(0,40).forEach(r=>{const tr=el('tr');[r.when,r.boards,r.new,r.notes].forEach(v=>tr.append(el('td',null,v==null?'':String(v))));log.append(tr)});
+}
+$('f-clear').addEventListener('click',()=>{clearFilters();render()});$('q').addEventListener('input',render);$('sort').addEventListener('change',render);
+
+const rowsFor=()=>shownJobs().map(j=>({ID:j.id,Found:j.found,Company:j.company,Role:j.role,Location:j.location,Pay:j.pay,Source:j.source,'Role fit (0-100)':j.match,'Resume match %':(j.resume_match&&j.resume_match.resume_match)??'','True fit %':(j.resume_match&&j.resume_match.true_fit)??'','Why it fits':j.why,'Gaps / watch-outs':j.gaps,Status:statusOf(j),'Job link':j.url,'Resume file':j.resume_file,'Cover letter file':j.cover_file,'Applied on':appliedOn(j),Notes:j.notes,'My notes':T(j).notes||''}));
+addEventListener('claude:export',e=>e.detail.setRows('#jobs',rowsFor().map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v==null?'':String(v)])))));
+function buildXlsx(){
+  const P=[];shownJobs().forEach(j=>(j.people||[]).forEach(p=>P.push({Company:j.company,Role:j.role,Name:p.name,Title:p.title,LinkedIn:p.linkedin,'Link type':p.linkedin_verified,'Email (public only)':p.email,'Why this person':p.note,'Connection note':p.message,'Contacted on':contacted(j,p)})));
+  const R=(DATA.runs||[]).map(r=>({'When (UTC)':r.when,'Boards checked':r.boards,'New jobs':r.new,Notes:r.notes}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rowsFor()),'Jobs');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(P),'People');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R),'Run log');
+  return XLSX.write(wb,{bookType:'xlsx',type:'array'});
+}
+$('xlsx').addEventListener('click',async()=>{const b=$('xlsx');const old=b.textContent;try{await dl.save({filename:(USER.file_prefix||'My')+'_Job_Tracker'+(USER.country&&USER.country!=='General'?'_'+USER.country.replace(/[^A-Za-z0-9]+/g,'_'):'')+'.xlsx',data:buildXlsx()});b.textContent='Saved'}catch(e){b.textContent=e&&e.code==='declined'?old:'Could not save. Ask the assistant for the Excel file.'}setTimeout(()=>b.textContent=old,2500)});
+
+let ELIST=null,EIDX={},OUT=null;
+const cnorm=x=>String(x||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]+/g,' ').replace(/\b(inc|llc|ltd|corp|co|labs|lab|technologies|technology|the)\b/g,' ').replace(/\s+/g,' ').trim();
+function sheetFor(company){const k=cnorm(company);if(!k||!ELIST)return [];return EIDX[k]||EIDX[k+' ai']||EIDX[k.replace(/ ai$/,'')]||[]}
+function sheetCard(c){const card=el('div','person');const who=el('div','who');const nm=el('div');nm.append(el('b',null,c[0]||'(no name)'),el('span','jm',' · '+(c[1]||'')+' · tab '+c[3]));const r=el('div','row');r.append(el('span','mono',c[2]),copyBtn(c[2],'Copy email'));if(c[4])r.append(el('span','pill warn',c[4]));const k=c[2].toLowerCase();if(OUT){if((OUT.sent||{})[k])r.append(el('span','pill good','Emailed '+OUT.sent[k]));if((OUT.bounced||[]).includes(k))r.append(el('span','pill warn','Bounced'));if((OUT.skip||[]).includes(k))r.append(el('span','pill warn','Do not contact'))}who.append(nm,r);card.append(who);return card}
+fetch('data/email_list.json').then(r=>r.json()).then(E=>{
+  ELIST=E;EIDX={};(E.contacts||[]).forEach(c=>{if(c[4]==='bad address')return;const k=cnorm(c[1]);if(k)(EIDX[k]=EIDX[k]||[]).push(c)});
+  const box=$('elist');box.replaceChildren(el('b',null,E.sheet_title||'Emails sheet'));const st=E.stats||{};
+  if(E.apollo){const A=E.apollo,ap=$('apollo');ap.replaceChildren(el('b',null,'Apollo credits: '+Number(A.left).toLocaleString()+' left'),el('span',null,' of '+Number(A.limit).toLocaleString()+' · '+Number(A.used).toLocaleString()+' used this cycle · checked '+A.checked+(A.resets?' · resets '+A.resets:'')));const ul=el('ul');(A.log||[]).slice(-6).reverse().forEach(r=>ul.append(el('li',null,r.when+': '+r.used+' used, '+Number(r.left).toLocaleString()+' left. '+(r.note||''))));ap.append(ul);}
+  const r=el('div','row');if(safeUrl(E.sheet_url))r.append(link(E.sheet_url,'Open the sheet'),copyBtn(E.sheet_url,'Copy link'));
+  box.append(el('span',null,(st.usable||0).toLocaleString()+' usable emails at '+(st.companies||0).toLocaleString()+' companies, from '+(st.tabs||0)+' tabs. Read on '+E.updated+'.'),r);
+  const cs=E.country_sheets||{};Object.keys(cs).forEach(k=>{const rr=el('div','row');rr.append(el('span',null,'Emails - '+k+': '+cs[k].people+' people'),link(cs[k].url,'Open'),copyBtn(cs[k].url,'Copy link'));box.append(rr)});
+  const sk=st.skipped||{};const parts=Object.keys(sk).map(k=>sk[k]+' '+k);if(parts.length)box.append(el('span','jm','Left out or flagged: '+parts.join(', ')+'.'));
+  const inp=$('esearch'),res=$('eres');inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();res.replaceChildren();if(q.length<2)return;const hit=(E.contacts||[]).filter(c=>(c[0]+' '+c[1]+' '+c[2]).toLowerCase().includes(q));hit.slice(0,30).forEach(c=>res.append(sheetCard(c)));if(!hit.length)res.append(el('p','jm','No one on the list matches.'));if(hit.length>30)res.append(el('p','jm',(hit.length-30)+' more. Type more letters.'))});
+  fetch('data/outreach.json').then(r=>r.json()).then(O=>{
+    OUT=O;const sent=O.sent||{},bn=new Set(O.bounced||[]),sk=new Set(O.skip||[]);
+    const ok=(E.contacts||[]).filter(c=>!c[4]);const nSent=ok.filter(c=>sent[c[2].toLowerCase()]).length;
+    const nB=ok.filter(c=>bn.has(c[2].toLowerCase())).length,nS=ok.filter(c=>sk.has(c[2].toLowerCase())).length;
+    const td=today();const nToday=Object.values(sent).filter(d=>d===td).length;
+    const left=ok.filter(c=>{const k=c[2].toLowerCase();return !sent[k]&&!bn.has(k)&&!sk.has(k)}).length;
+    const tile=(n,l)=>{const d=el('div','person');d.append(el('b',null,Number(n).toLocaleString()),el('div','jm',l));return d};
+    $('ocheck').replaceChildren(tile(ok.length,'Final list'),tile(nSent,'Emailed so far'),tile(nToday,'Emailed today'),tile(left,'Still to email'),tile(nB,'Bounced'),tile(nS,'Asked not to be contacted'));
+    const lg=$('olog');if((O.log||[]).length){lg.replaceChildren();O.log.slice().reverse().forEach(x=>lg.append(el('div','field',x.date+': '+x.sent+' sent'+(x.bounced?', '+x.bounced+' bounced':''))))}
+    const sr=O.sheet_rules||{};$('orules').textContent='Rules for the sheet: columns '+(sr.columns||[]).join(', ')+'; at most '+(sr.max_rows_per_tab||100)+' people per tab; the next new tab is '+(sr.next_tab||'')+'. Updated '+O.updated+'.';
+    if(DATA)render();
+  }).catch(()=>{});
+  if(DATA)render();
+}).catch(()=>{$('elist').append(el('span','jm','Email list not loaded yet. Send the assistant: /job-hunt emails'))});
+Promise.all(['data/outreach_queue.json','data/outreach_groups.json'].map(u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null))).then(([Q,G])=>{
+  const h=$('oq'),L=((Q||{}).emails||[]).filter(e=>!['dropped','to write'].includes(e.state));if(!L.length&&!G)return;if(L.length)h.replaceChildren();
+  if(G){const d=el('p','jm','Who is on the lists: '+G.role.people.toLocaleString()+' people at '+G.role.companies+' companies with an open role here, '+G.general.people.toLocaleString()+' people at companies without one, '+Object.values(G.left_out||{}).reduce((a,b)=>a+b,0)+' left out. Everyone is checked in Gmail before an email is written.');h.before(d)}
+  QUEUE=L;render();
+  const name={written:'Written',approved:'Scheduled',held:'Held back',sent:'Sent',replied:'Replied',bounced:'Bounced',stopped:'Asked to stop'};
+  L.forEach(e=>{const c=el('div','person'),w=el('div','who'),n=el('div');n.append(el('b',null,e.name),el('span','jm',' · '+(e.title?e.title+', ':'')+e.company));const r=el('div','row');r.append(el('span',e.state==='replied'?'pill good':'pill',(e.state==='written'&&e.send_on?'Scheduled for '+e.send_on:name[e.state])||e.state));if(safeUrl(e.draft_url))r.append(link(e.draft_url,'Open draft'));r.append(copyBtn(e.body||'','Copy text'));w.append(n,r);const x=el('details');x.append(el('summary',null,e.subject||'Email'),el('pre',null,e.body||''),el('p','jm','Resume: '+e.resume));c.append(w,x);h.append(c)})
+});
+setTab(tab,true);
+fetch('data/jobs.json').then(r=>r.json()).then(d=>{DATA=d;render()}).catch(()=>{$('jobs').replaceChildren(el('p','jm','Could not load the roles. Ask the assistant to run /job-hunt search.'))});
+fetch('profiles/profiles.json').then(r=>r.json()).then(P=>{
+  const box=$('plink');box.replaceChildren(el('b',null,'Resume link for YC and other link-only forms'));
+  if(safeUrl(P.resume_link)){const r=el('div','row');r.append(link(P.resume_link,'Open resume'),copyBtn(P.resume_link,'Copy link'));if(safeUrl(P.drive_folder))r.append(link(P.drive_folder,'Open Drive folder'));box.append(el('span','mono',P.resume_link),r,el('span','jm','Anyone with this link can view the general resume (no phone number). Tailored resumes stay private in the Drive folder. Where a form has an upload box, upload the tailored PDF instead.'))}
+  else box.append(el('span','jm','No link yet. Connect Google Drive and send the assistant: /job-hunt link'));
+  const fill=(id,list)=>{const h=$(id);(list||[]).forEach(x=>{const f=el('div','field');const fh=el('div','fh');fh.append(el('b',null,x.field));const n=(x.text||'').length;const r=el('div','row');r.append(el('span',x.limit&&n>x.limit?'pill warn':'jm',x.limit?n+' of '+x.limit+' characters':n+' characters'),copyBtn(x.text||'','Copy'));fh.append(r);const pre=el('pre',null,x.text||'');f.append(fh,pre);if(x.note)f.append(el('div','jm',x.note));h.append(f)})};
+  fill('p-li',P.linkedin);fill('p-yc',P.yc);
+}).catch(()=>{$('plink').append(el('span','jm','Profile text not found. Send the assistant: /job-hunt linkedin'))});
+fetch('context/profile.md').then(r=>r.text()).then(t=>{$('ctx').textContent=t}).catch(()=>{$('ctx').textContent='Context file not found.'});
+const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+use('downloads').then(x=>{dl=x;if(dl){if(window.XLSX)$('xlsx').hidden=false;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false);document.querySelectorAll('[data-nodl]').forEach(b=>b.hidden=true)}}).catch(()=>{});
+function localMode(){if(db||canEdit)return;TRACK=lsLoad();canEdit=true;$('sync').textContent='Tracking is saved in this browser only.';render()}
+const giveUp=setTimeout(localMode,10000);
+use('db').then(x=>{
+  if(!x){clearTimeout(giveUp);localMode();return}
+  if(canEdit)return; // already in local mode
+  clearTimeout(giveUp);db=x;
+  const slow=setTimeout(()=>{if(!canEdit)$('sync').textContent='Tracking is slow to load. Buttons unlock when it arrives.'},10000);
+  db.collection('track').onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache===true&&!canEdit)return;
+    clearTimeout(slow);const t={};(snap.docs||[]).forEach(d=>{const v=d.data();if(v&&v.job_id)t[key(v.job_id)]=Object.assign({},v)});
+    TRACK=t;canEdit=true;$('sync').textContent='Tracking is on. Changes save by themselves and the assistant can see them.';render();
+  },()=>{clearTimeout(slow);$('sync').textContent='Could not load tracking. Reopen the page to try again.'});
+}).catch(()=>{clearTimeout(giveUp);localMode()});
+
+// Next steps found in the user's email: interviews, assessments, take-homes, offers, replies wanted
+const KINDS={interview:'Interview',assessment:'Online assessment',takehome:'Take-home task',schedule:'Pick a time',reply:'Reply needed',offer:'Offer',followup:'Follow up'};
+const aKey=a=>'alert-'+key(a.id);
+function dueText(a){if(!a.deadline)return'';const d=new Date(a.deadline);if(isNaN(d))return'';const h=(d-Date.now())/36e5,w=d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  if(a.kind==='interview'&&h<0)return'Was '+w;return h<0?'Expired '+w:h<48?'Due in '+Math.max(1,Math.round(h))+' hours: '+w:'Due in '+Math.round(h/24)+' days: '+w}
+function renderNext(){
+  if(!ALERTS)return;const items=ALERTS.items||[],mark=a=>(TRACK[aKey(a)]||{}).status,isDone=a=>mark(a)==='Done'||(a.state==='done'&&mark(a)!=='Open'),live=items.filter(a=>!isDone(a)&&(a.state==='open'||a.state==='done')),fin=items.filter(isDone);
+  const act=live.filter(a=>a.level!=='watch').sort((x,y)=>(Date.parse(x.deadline)||9e15)-(Date.parse(y.deadline)||9e15)),wat=live.filter(a=>a.level==='watch');
+  $('next').classList.toggle('on',!!act.length);$('nx-h').textContent=act.length?(act.length===1?'1 next step needs you':act.length+' next steps need you'):'Next steps';
+  document.title=(act.length?'('+act.length+') ':'')+document.title.replace(/^\(\d+\) /,'');
+  const put=(a,label,status,say)=>{const b=el('button','btn',label);b.type='button';b.disabled=!canEdit;b.setAttribute('aria-label',say);b.addEventListener('click',async()=>{const k=aKey(a),old=TRACK[k];TRACK[k]={job_id:k,status,updated:new Date().toISOString()};renderNext();try{if(db)await db.doc('track/'+k).set(TRACK[k]);else localStorage.setItem('jobhunt-track',JSON.stringify(TRACK))}catch(e){if(old)TRACK[k]=old;else delete TRACK[k];renderNext();$('nx-c').textContent='Could not save that. Press the button again.'}});return b};
+  const done=a=>put(a,'I finished it','Done','Mark '+a.company+' as finished');
+  const mail=a=>/^https:\/\/mail\.google\.com\//.test(a.email_url||'')?link(a.email_url,'Open the email ↗','btn primary'):null;
+  $('nx-list').replaceChildren(...act.map(a=>{const c=el('div','nx'),h=el('div','nh');h.append(el('span','kind',KINDS[a.kind]||'Next step'),el('b',null,a.company+(a.role?', '+a.role:'')));const du=dueText(a);if(du)h.append(el('span','due',du));c.append(h,el('p',null,a.what||''),el('p','do',a.do||''));
+    const r=el('div','row');const m=mail(a);if(m)r.append(m);r.append(done(a));if(a.received)r.append(el('span','jm','Email of '+a.received+(a.account?' in '+a.account:'')));c.append(r);return c}));
+  $('watch').hidden=!wat.length;$('nx-ws').textContent=wat.length+(wat.length===1?' conversation':' conversations')+' waiting for an answer';
+  $('nx-w').replaceChildren(...wat.map(a=>{const l=el('li',null,a.company+(a.role?', '+a.role:'')+': '+(a.what||'')+' '+(a.do||''));const m=mail(a);if(m){m.className='btn';l.append(' ',m)}l.append(' ',done(a));return l}));
+  $('ndone').hidden=!fin.length;$('nx-ds').textContent='Completed ('+fin.length+')';
+  $('nx-d').replaceChildren(...fin.map(a=>{const l=el('li',null,(KINDS[a.kind]||'Next step')+', '+a.company+(a.role?', '+a.role:'')+': '+(a.state==='done'?(a.done_note||'Finished.'):'You marked it as finished.'));const m=mail(a);if(m){m.className='btn';l.append(' ',m)}l.append(' ',put(a,'Not finished yet','Open','Put '+a.company+' back on the list'));return l}));
+  $('nx-c').textContent=(act.length?'':'Nothing needs you now. ')+(ALERTS.checked?'Email last checked '+ALERTS.checked+'.':'Your email has not been checked yet. Type /job-hunt inbox.');
+}
+fetch('data/alerts.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(A=>{ALERTS=A;renderNext()}).catch(()=>{ALERTS={items:[]};renderNext()});
+
+// Full backup: every file of this hub plus the tracking, as plain zip files under 25 MB each
+const CRC=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zipOf(files){ // [{path,data:Uint8Array}] -> Blob, stored without compression
+  const enc=new TextEncoder(),out=[],dir=[];let off=0,dl2=0;const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  files.forEach(f=>{const n=enc.encode(f.path),crc=CRC(f.data),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46)),z=f.data.length;
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,z,true);h.setUint32(22,z,true);h.setUint16(26,n.length,true);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,z,true);c.setUint32(24,z,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    out.push(h.buffer,n,f.data);dir.push(c.buffer,n);off+=30+n.length+z;dl2+=46+n.length});
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,dl2,true);e.setUint32(16,off,true);
+  return new Blob([...out,...dir,e.buffer],{type:'application/zip'})}
+const BK=['config/user.json','config/match_rules.json','config/tasks.json','context/profile.md','resume/main.tex','specs/Master.json','specs/General.json','specs/Data_Analyst.json','data/jobs.json','data/jds.json','data/specs.json','data/email_list.json','data/outreach.json','data/outreach_groups.json','data/outreach_queue.json','data/alerts.json','profiles/profiles.json','tools/jobhunt.py','tools/kit_check.py','tools/resume_match.py','tools/posting_lines.py','tools/vocab.py','tools/outreach.py','tools/project_brief.js','tools/runbook.md'];
+const BKNEED=['config/user.json','context/profile.md','resume/main.tex','data/jobs.json','data/specs.json'];
+async function makeBackup(){
+  const go=$('bk-go'),msg=$('bk-msg');document.querySelectorAll('#bk [data-part]').forEach(b=>b.remove());
+  if(!canEdit||!db){msg.textContent='Your tracking has not loaded yet. Wait a few seconds and press again.';return}
+  go.disabled=true;
+  try{
+    const track=JSON.parse(JSON.stringify(TRACK)),J=await(await fetch('data/jobs.json')).json(),want=new Map(BK.map(p=>[p,BKNEED.includes(p)]));
+    const names=Object.values(USER.resume_file_names||{}).filter(x=>typeof x==='string'&&x.endsWith('.pdf')).concat((USER.file_prefix||'')+'_Resume.pdf',(USER.file_prefix||'')+'_resume_Data_Analyst.pdf');
+    names.forEach(n=>want.set('resumes/'+n.split('/').pop(),false));
+    (J.jobs||[]).forEach(j=>{const must=!isHidden(j)&&!['Closed'].includes(statusOf(j))&&!(j.kit_check&&j.kit_check.where==='drive');
+      [['resumes/',j.resume_file],['cover_letters/',j.cover_file]].forEach(([d,f])=>{if(f){const p=d+String(f).split('/').pop();want.set(p,want.get(p)||must)}})});
+    const todo=[...want.keys()],got=[],lost=[];let done=0;
+    const work=async()=>{while(todo.length){const p=todo.shift();let r=null;for(let i=0;i<3&&!r;i++){try{const x=await fetch(p);if(x.ok)r=new Uint8Array(await x.arrayBuffer());else if(x.status===404||x.status===403)break}catch(e){}if(!r)await new Promise(s=>setTimeout(s,400*(i+1)))}
+      if(r)got.push({path:p,data:r});else if(want.get(p))lost.push(p);done++;if(done%10===0)msg.textContent='Reading file '+done+' of '+want.size+'…'}};
+    await Promise.all(Array.from({length:6},work));
+    if(BKNEED.some(p=>!got.some(g=>g.path===p)))throw new Error('a needed file did not load');
+    got.sort((a,b)=>a.path<b.path?-1:1);
+    const enc=new TextEncoder(),list=[];
+    for(const g of got){const h=await crypto.subtle.digest('SHA-256',g.data);list.push({path:g.path,size:g.data.length,sha256:[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')})}
+    const parts=[[]];let size=0;got.forEach(g=>{if(size+g.data.length>25e6){parts.push([]);size=0}parts[parts.length-1].push(g);size+=g.data.length+300});
+    const me=USER.country||'General',made=new Date().toISOString(),man={kind:'job-hunt backup',version:1,country:me,hub:((USER.hubs||{})[me]||{}),made,parts:parts.length,files:list,lost,tracking:Object.keys(track).length};
+    const safe=($('h-title').textContent||'Job hunt hub').replace(/[^A-Za-z0-9 _-]/g,'').trim();
+    parts.forEach((fs,i)=>{const extra=[{path:'manifest.json',data:enc.encode(JSON.stringify(Object.assign({part:i+1},man),null,1))}];if(!i)extra.push({path:'tracking.json',data:enc.encode(JSON.stringify(track,null,1))});
+      const blob=zipOf(extra.concat(fs)),b=el('button','btn','Save part '+(i+1)+' of '+parts.length+' ('+Math.ceil(blob.size/1e6)+' MB)');b.type='button';b.dataset.part=i+1;const label=b.textContent;
+      b.addEventListener('click',async()=>{try{await dl.save({filename:safe+' backup '+made.slice(0,10)+' part '+(i+1)+' of '+parts.length+'.zip',data:blob});b.textContent='Saved part '+(i+1)}catch(e){b.textContent=e&&e.code==='declined'?label:'Could not save. Open this page on a computer.'}});$('bk').insertBefore(b,msg)});
+    msg.textContent=got.length+' files and '+Object.keys(track).length+' tracked roles are ready. Save every part.'+(lost.length?' Not found: '+lost.join(', ')+'.':'');
+  }catch(e){msg.textContent='The backup stopped: '+(e&&e.message||'unknown reason')+'. Nothing was changed. Press again.'}
+  go.disabled=false;
+}
+$('bk-go').addEventListener('click',makeBackup);
+
+// Everything about the person comes from config/user.json
+fetch('config/user.json').then(r=>r.json()).then(U=>{
+  USER=U;const H=U.hubs||{},me=U.country||'',names=Object.keys(H);
+  const title=(H[me]&&H[me].title)||((U.name||'My')+' job hunt hub'+(me&&me!=='General'?' - '+me:''));
+  $('h-title').textContent=title;document.title=title;
+  if(U.min_match)$('h-min').textContent=U.min_match;if(U.file_prefix)$('h-prefix').textContent=U.file_prefix;
+  const others=names.filter(n=>n!==me&&safeUrl(H[n].url));
+  if(others.length){const p=$('h-other');p.hidden=false;p.append('Other hubs: ');others.forEach((n,i)=>{if(i)p.append(' · ');p.append(link(H[n].url,n))})}
+  const w=(U.waiting_on_you||[]);if(w.length)$('h-wait').replaceChildren(...w.map(t=>el('li',null,t)));
+  const box=$('saved-answers'),A=U.saved_answers||[];
+  if(!A.length)box.append(el('p','jm','No saved answers yet. Tell the assistant an answer you want to keep, for example your work authorization.'));
+  A.forEach(x=>{const c=el('div','person');c.append(el('b',null,x.q));const p=el('p',null,x.a);p.style.margin='6px 0';c.append(p);if(x.note)c.append(el('span','jm',x.note));const r=el('div','row');r.style.marginTop='8px';r.append(copyBtn(x.a,'Copy answer'));c.append(r);box.append(c)});
+  render();
+}).catch(()=>{$('h-other').hidden=false;$('h-other').textContent='Settings file not found. Ask the assistant to run /job-hunt connect.'});
+</script>
+</body>
+</html>
+

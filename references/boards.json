@@ -1,0 +1,1117 @@
+{
+ "boards_by_country": {
+  "US": [
+   "YC jobs (ycombinator.com/jobs) and Work at a Startup",
+   "a16z speedrun talent network",
+   "jobs.a16z.com",
+   "LinkedIn Jobs (search results only)",
+   "Wellfound",
+   "Hacker News Who is hiring (current month)",
+   "Ashby, Greenhouse, Lever, Workday postings",
+   "Built In",
+   "Indeed",
+   "Simplify",
+   "Jobright",
+   "company career pages"
+  ],
+  "India": [
+   "YC Work at a Startup (India filter)",
+   "Wellfound India",
+   "LinkedIn Jobs India (search results only)",
+   "Instahyre",
+   "Cutshort",
+   "Hirist",
+   "Naukri",
+   "Hacker News Who is hiring",
+   "Ashby, Greenhouse, Lever, Workday postings with an India location",
+   "investor job boards (General Catalyst, 8VC, Insight Partners)",
+   "company career pages"
+  ],
+  "Europe and UK": [
+   "YC Work at a Startup (Europe / UK filter)",
+   "Wellfound Europe and UK",
+   "LinkedIn Jobs UK and EU (search results only)",
+   "Welcome to the Jungle / Otta",
+   "Work in Startups (UK)",
+   "Berlin Startup Jobs",
+   "EU-Startups jobs",
+   "Sifted jobs",
+   "Hacker News Who is hiring",
+   "Ashby, Greenhouse, Lever, Workday postings with a UK or EU location",
+   "investor job boards (Seedcamp, Northzone)",
+   "company career pages"
+  ],
+  "General": [
+   "YC jobs (ycombinator.com/jobs) and Work at a Startup",
+   "a16z speedrun talent network",
+   "jobs.a16z.com",
+   "LinkedIn Jobs (search results only)",
+   "Wellfound",
+   "Hacker News Who is hiring (current month)",
+   "Ashby, Greenhouse, Lever, Workday postings",
+   "Built In",
+   "Indeed",
+   "Simplify",
+   "Jobright",
+   "company career pages"
+  ],
+  "Other": [
+   "LinkedIn Jobs for that country (search results only)",
+   "Indeed for that country",
+   "Wellfound",
+   "YC Work at a Startup (country or remote filter)",
+   "Hacker News Who is hiring (current month)",
+   "Ashby, Greenhouse, Lever, Workday postings with a location there",
+   "the main local job boards (find them with one web search at setup and save them)",
+   "company career pages"
+  ]
+ },
+ "company_boards": {
+  "US": [
+   [
+    "Google",
+    "https://www.google.com/about/careers/applications/jobs/results"
+   ],
+   [
+    "Apple",
+    "https://jobs.apple.com"
+   ],
+   [
+    "Amazon",
+    "https://www.amazon.jobs"
+   ],
+   [
+    "Microsoft",
+    "https://jobs.careers.microsoft.com"
+   ],
+   [
+    "Meta",
+    "https://www.metacareers.com/jobs"
+   ],
+   [
+    "Nvidia",
+    "https://www.nvidia.com/en-us/about-nvidia/careers"
+   ],
+   [
+    "OpenAI",
+    "https://openai.com/careers"
+   ],
+   [
+    "Anthropic",
+    "https://www.anthropic.com/careers"
+   ],
+   [
+    "Netflix",
+    "https://jobs.netflix.com"
+   ],
+   [
+    "Salesforce",
+    "https://careers.salesforce.com"
+   ],
+   [
+    "Adobe",
+    "https://careers.adobe.com"
+   ],
+   [
+    "Oracle",
+    "https://careers.oracle.com"
+   ],
+   [
+    "IBM",
+    "https://www.ibm.com/careers"
+   ],
+   [
+    "Intel",
+    "https://jobs.intel.com"
+   ],
+   [
+    "Uber",
+    "https://www.uber.com/us/en/careers"
+   ],
+   [
+    "Airbnb",
+    "https://careers.airbnb.com"
+   ],
+   [
+    "Stripe",
+    "https://stripe.com/jobs"
+   ],
+   [
+    "Databricks",
+    "https://www.databricks.com/company/careers"
+   ],
+   [
+    "Snowflake",
+    "https://careers.snowflake.com"
+   ],
+   [
+    "Palantir",
+    "https://www.palantir.com/careers"
+   ],
+   [
+    "LinkedIn",
+    "https://careers.linkedin.com"
+   ],
+   [
+    "Tesla",
+    "https://www.tesla.com/careers"
+   ],
+   [
+    "CVS Health",
+    "https://jobs.cvshealth.com"
+   ],
+   [
+    "Walmart",
+    "https://careers.walmart.com"
+   ],
+   [
+    "JPMorgan Chase",
+    "https://careers.jpmorgan.com"
+   ],
+   [
+    "Capital One",
+    "https://www.capitalonecareers.com"
+   ],
+   [
+    "Goldman Sachs",
+    "https://www.goldmansachs.com/careers"
+   ],
+   [
+    "Bloomberg",
+    "https://www.bloomberg.com/company/careers"
+   ],
+   [
+    "Visa",
+    "https://corporate.visa.com/en/jobs"
+   ],
+   [
+    "PayPal",
+    "https://careers.pypl.com"
+   ],
+   [
+    "Intuit",
+    "https://www.intuit.com/careers"
+   ],
+   [
+    "ServiceNow",
+    "https://careers.servicenow.com"
+   ],
+   [
+    "Cisco",
+    "https://jobs.cisco.com"
+   ],
+   [
+    "Qualcomm",
+    "https://careers.qualcomm.com"
+   ],
+   [
+    "AMD",
+    "https://careers.amd.com"
+   ],
+   [
+    "Thomson Reuters",
+    "https://www.thomsonreuters.com/en/careers"
+   ],
+   [
+    "LexisNexis",
+    "https://www.lexisnexis.com/en-us/about-us/careers.page"
+   ],
+   [
+    "UnitedHealth Group",
+    "https://careers.unitedhealthgroup.com"
+   ],
+   [
+    "Samsung Research America",
+    "https://job-boards.greenhouse.io/samsungresearchamerica"
+   ],
+   [
+    "Sony",
+    ""
+   ],
+   [
+    "Dell",
+    "https://jobs.dell.com"
+   ],
+   [
+    "HP",
+    ""
+   ],
+   [
+    "Broadcom",
+    ""
+   ],
+   [
+    "Micron",
+    ""
+   ],
+   [
+    "Texas Instruments",
+    ""
+   ],
+   [
+    "Applied Materials",
+    ""
+   ],
+   [
+    "Snap",
+    ""
+   ],
+   [
+    "Pinterest",
+    ""
+   ],
+   [
+    "Reddit",
+    ""
+   ],
+   [
+    "DoorDash",
+    ""
+   ],
+   [
+    "Instacart",
+    ""
+   ],
+   [
+    "Lyft",
+    ""
+   ],
+   [
+    "Block",
+    ""
+   ],
+   [
+    "Coinbase",
+    ""
+   ],
+   [
+    "Robinhood",
+    ""
+   ],
+   [
+    "Plaid",
+    ""
+   ],
+   [
+    "Ramp",
+    ""
+   ],
+   [
+    "Brex",
+    ""
+   ],
+   [
+    "Figma",
+    ""
+   ],
+   [
+    "Notion",
+    ""
+   ],
+   [
+    "Dropbox",
+    "https://www.dropbox.com/jobs"
+   ],
+   [
+    "Box",
+    ""
+   ],
+   [
+    "Zoom",
+    ""
+   ],
+   [
+    "Atlassian",
+    "https://www.atlassian.com/company/careers"
+   ],
+   [
+    "Twilio",
+    ""
+   ],
+   [
+    "Okta",
+    ""
+   ],
+   [
+    "CrowdStrike",
+    ""
+   ],
+   [
+    "Palo Alto Networks",
+    ""
+   ],
+   [
+    "Datadog",
+    ""
+   ],
+   [
+    "MongoDB",
+    ""
+   ],
+   [
+    "Elastic",
+    ""
+   ],
+   [
+    "Confluent",
+    ""
+   ],
+   [
+    "Scale AI",
+    ""
+   ],
+   [
+    "Cohere",
+    ""
+   ],
+   [
+    "Hugging Face",
+    ""
+   ],
+   [
+    "Perplexity",
+    "https://jobs.ashbyhq.com/Perplexity"
+   ],
+   [
+    "xAI",
+    "https://job-boards.greenhouse.io/xai"
+   ],
+   [
+    "Waymo",
+    "https://waymo.com/join/"
+   ],
+   [
+    "Zoox",
+    "https://jobs.lever.co/zoox"
+   ],
+   [
+    "Rivian",
+    ""
+   ],
+   [
+    "Target",
+    ""
+   ],
+   [
+    "Home Depot",
+    ""
+   ],
+   [
+    "Kroger",
+    ""
+   ],
+   [
+    "Walgreens",
+    ""
+   ],
+   [
+    "Elevance Health",
+    ""
+   ],
+   [
+    "Cigna",
+    ""
+   ],
+   [
+    "Humana",
+    ""
+   ],
+   [
+    "Pfizer",
+    "https://www.pfizer.com/about/careers"
+   ],
+   [
+    "Johnson & Johnson",
+    ""
+   ],
+   [
+    "Morgan Stanley",
+    ""
+   ],
+   [
+    "Bank of America",
+    ""
+   ],
+   [
+    "Wells Fargo",
+    ""
+   ],
+   [
+    "Citi",
+    ""
+   ],
+   [
+    "American Express",
+    ""
+   ],
+   [
+    "Mastercard",
+    ""
+   ],
+   [
+    "Fidelity",
+    ""
+   ],
+   [
+    "BlackRock",
+    ""
+   ],
+   [
+    "Two Sigma",
+    ""
+   ],
+   [
+    "Citadel",
+    ""
+   ],
+   [
+    "Jane Street",
+    ""
+   ],
+   [
+    "Deloitte",
+    ""
+   ],
+   [
+    "Accenture",
+    ""
+   ],
+   [
+    "McKinsey (QuantumBlack)",
+    ""
+   ],
+   [
+    "EY",
+    ""
+   ],
+   [
+    "PwC",
+    ""
+   ],
+   [
+    "KPMG",
+    ""
+   ],
+   [
+    "Verizon",
+    ""
+   ],
+   [
+    "AT&T",
+    ""
+   ],
+   [
+    "T-Mobile",
+    ""
+   ],
+   [
+    "Comcast",
+    ""
+   ],
+   [
+    "Disney",
+    ""
+   ],
+   [
+    "Boeing",
+    ""
+   ],
+   [
+    "Lockheed Martin",
+    ""
+   ],
+   [
+    "GE",
+    ""
+   ],
+   [
+    "Honeywell",
+    ""
+   ],
+   [
+    "Epic Systems",
+    ""
+   ],
+   [
+    "Harvey",
+    ""
+   ],
+   [
+    "Relativity",
+    ""
+   ],
+   [
+    "Everlaw",
+    ""
+   ],
+   [
+    "Clio",
+    ""
+   ]
+  ],
+  "India": [
+   [
+    "Google India",
+    "https://www.google.com/about/careers/applications/jobs/results?location=India"
+   ],
+   [
+    "Amazon India",
+    "https://www.amazon.jobs/en/locations/india"
+   ],
+   [
+    "Microsoft India",
+    "https://jobs.careers.microsoft.com"
+   ],
+   [
+    "Apple India",
+    "https://jobs.apple.com/en-in/search"
+   ],
+   [
+    "Flipkart",
+    "https://www.flipkartcareers.com"
+   ],
+   [
+    "Swiggy",
+    "https://careers.swiggy.com"
+   ],
+   [
+    "Zomato",
+    "https://www.zomato.com/careers"
+   ],
+   [
+    "Razorpay",
+    "https://razorpay.com/jobs"
+   ],
+   [
+    "PhonePe",
+    "https://www.phonepe.com/careers"
+   ],
+   [
+    "Paytm",
+    "https://paytm.com/careers"
+   ],
+   [
+    "CRED",
+    "https://careers.cred.club"
+   ],
+   [
+    "Meesho",
+    "https://www.meesho.io/jobs"
+   ],
+   [
+    "Freshworks",
+    "https://www.freshworks.com/company/careers"
+   ],
+   [
+    "Zoho",
+    "https://www.zoho.com/careers"
+   ],
+   [
+    "Walmart Global Tech India",
+    "https://careers.walmart.com"
+   ],
+   [
+    "Adobe India",
+    "https://careers.adobe.com"
+   ],
+   [
+    "Atlassian",
+    "https://www.atlassian.com/company/careers"
+   ],
+   [
+    "Uber India",
+    "https://www.uber.com/in/en/careers"
+   ],
+   [
+    "Goldman Sachs India",
+    "https://www.goldmansachs.com/careers"
+   ],
+   [
+    "JPMorgan India",
+    "https://careers.jpmorgan.com"
+   ],
+   [
+    "Nvidia India",
+    "https://www.nvidia.com/en-in/about-nvidia/careers"
+   ],
+   [
+    "Salesforce India",
+    "https://careers.salesforce.com"
+   ],
+   [
+    "Oracle India",
+    "https://careers.oracle.com"
+   ],
+   [
+    "Groww",
+    "https://groww.in/careers"
+   ],
+   [
+    "TCS",
+    ""
+   ],
+   [
+    "Infosys",
+    ""
+   ],
+   [
+    "Wipro",
+    ""
+   ],
+   [
+    "HCLTech",
+    ""
+   ],
+   [
+    "Tech Mahindra",
+    ""
+   ],
+   [
+    "Accenture India",
+    ""
+   ],
+   [
+    "Deloitte India",
+    ""
+   ],
+   [
+    "IBM India",
+    ""
+   ],
+   [
+    "Samsung R&D Institute India",
+    ""
+   ],
+   [
+    "Qualcomm India",
+    ""
+   ],
+   [
+    "Intel India",
+    ""
+   ],
+   [
+    "Cisco India",
+    ""
+   ],
+   [
+    "SAP Labs India",
+    ""
+   ],
+   [
+    "Intuit India",
+    ""
+   ],
+   [
+    "PayPal India",
+    ""
+   ],
+   [
+    "Visa India",
+    ""
+   ],
+   [
+    "Mastercard India",
+    ""
+   ],
+   [
+    "Myntra",
+    ""
+   ],
+   [
+    "Nykaa",
+    ""
+   ],
+   [
+    "Dream11",
+    ""
+   ],
+   [
+    "Zepto",
+    ""
+   ],
+   [
+    "Blinkit",
+    ""
+   ],
+   [
+    "Ola",
+    ""
+   ],
+   [
+    "InMobi",
+    ""
+   ],
+   [
+    "ShareChat",
+    ""
+   ],
+   [
+    "Postman",
+    ""
+   ],
+   [
+    "BrowserStack",
+    ""
+   ],
+   [
+    "Sprinklr",
+    ""
+   ],
+   [
+    "Tata Digital",
+    ""
+   ],
+   [
+    "Reliance Jio",
+    ""
+   ],
+   [
+    "HDFC Bank",
+    ""
+   ],
+   [
+    "ICICI Bank",
+    ""
+   ],
+   [
+    "Fractal",
+    ""
+   ],
+   [
+    "Tiger Analytics",
+    ""
+   ],
+   [
+    "Mu Sigma",
+    ""
+   ],
+   [
+    "LatentView Analytics",
+    ""
+   ],
+   [
+    "American Express India",
+    ""
+   ],
+   [
+    "Target India",
+    ""
+   ],
+   [
+    "Lowe's India",
+    ""
+   ],
+   [
+    "Tesco Bengaluru",
+    ""
+   ],
+   [
+    "Morgan Stanley India",
+    ""
+   ],
+   [
+    "Deutsche Bank India",
+    ""
+   ]
+  ],
+  "Europe and UK": [
+   [
+    "Google and Google DeepMind",
+    "https://www.google.com/about/careers/applications/jobs/results"
+   ],
+   [
+    "Amazon UK and EU",
+    "https://www.amazon.jobs"
+   ],
+   [
+    "Microsoft",
+    "https://jobs.careers.microsoft.com"
+   ],
+   [
+    "Meta",
+    "https://www.metacareers.com/jobs"
+   ],
+   [
+    "Apple",
+    "https://jobs.apple.com/en-gb/search"
+   ],
+   [
+    "Spotify",
+    "https://www.lifeatspotify.com/jobs"
+   ],
+   [
+    "Revolut",
+    "https://www.revolut.com/careers"
+   ],
+   [
+    "Monzo",
+    "https://monzo.com/careers"
+   ],
+   [
+    "Wise",
+    "https://wise.jobs"
+   ],
+   [
+    "Klarna",
+    "https://www.klarna.com/careers"
+   ],
+   [
+    "Adyen",
+    "https://careers.adyen.com"
+   ],
+   [
+    "Booking.com",
+    "https://jobs.booking.com"
+   ],
+   [
+    "SAP",
+    "https://jobs.sap.com"
+   ],
+   [
+    "Zalando",
+    "https://jobs.zalando.com"
+   ],
+   [
+    "DeepL",
+    "https://www.deepl.com/careers"
+   ],
+   [
+    "Mistral AI",
+    "https://mistral.ai/careers"
+   ],
+   [
+    "Helsing",
+    "https://helsing.ai/jobs"
+   ],
+   [
+    "Arm",
+    "https://careers.arm.com"
+   ],
+   [
+    "Bloomberg London",
+    "https://www.bloomberg.com/company/careers"
+   ],
+   [
+    "Palantir London",
+    "https://www.palantir.com/careers"
+   ],
+   [
+    "ASML",
+    "https://www.asml.com/en/careers"
+   ],
+   [
+    "Skyscanner",
+    "https://www.skyscanner.net/jobs"
+   ],
+   [
+    "Thomson Reuters",
+    "https://www.thomsonreuters.com/en/careers"
+   ],
+   [
+    "Barclays",
+    ""
+   ],
+   [
+    "HSBC",
+    ""
+   ],
+   [
+    "Lloyds Banking Group",
+    ""
+   ],
+   [
+    "NatWest",
+    ""
+   ],
+   [
+    "Deutsche Bank",
+    ""
+   ],
+   [
+    "UBS",
+    ""
+   ],
+   [
+    "ING",
+    ""
+   ],
+   [
+    "BNP Paribas",
+    ""
+   ],
+   [
+    "Siemens",
+    ""
+   ],
+   [
+    "Bosch",
+    ""
+   ],
+   [
+    "BMW",
+    ""
+   ],
+   [
+    "Mercedes-Benz",
+    ""
+   ],
+   [
+    "CARIAD (Volkswagen)",
+    ""
+   ],
+   [
+    "Airbus",
+    ""
+   ],
+   [
+    "Philips",
+    ""
+   ],
+   [
+    "Ericsson",
+    ""
+   ],
+   [
+    "Nokia",
+    ""
+   ],
+   [
+    "Shell",
+    ""
+   ],
+   [
+    "BP",
+    ""
+   ],
+   [
+    "Unilever",
+    ""
+   ],
+   [
+    "AstraZeneca",
+    ""
+   ],
+   [
+    "GSK",
+    ""
+   ],
+   [
+    "Novartis",
+    ""
+   ],
+   [
+    "Roche",
+    ""
+   ],
+   [
+    "Tesco",
+    ""
+   ],
+   [
+    "Ocado",
+    ""
+   ],
+   [
+    "Deliveroo",
+    ""
+   ],
+   [
+    "Just Eat Takeaway",
+    ""
+   ],
+   [
+    "Delivery Hero",
+    ""
+   ],
+   [
+    "N26",
+    ""
+   ],
+   [
+    "Trade Republic",
+    ""
+   ],
+   [
+    "Checkout.com",
+    ""
+   ],
+   [
+    "Stripe (Dublin)",
+    ""
+   ],
+   [
+    "Datadog (Paris)",
+    ""
+   ],
+   [
+    "Databricks (Amsterdam)",
+    ""
+   ],
+   [
+    "Hugging Face (Paris)",
+    ""
+   ],
+   [
+    "Synthesia",
+    ""
+   ],
+   [
+    "ElevenLabs",
+    ""
+   ],
+   [
+    "Wayve",
+    ""
+   ],
+   [
+    "Celonis",
+    ""
+   ],
+   [
+    "Personio",
+    ""
+   ],
+   [
+    "Aleph Alpha",
+    ""
+   ],
+   [
+    "Black Forest Labs",
+    ""
+   ],
+   [
+    "Lovable",
+    ""
+   ],
+   [
+    "Thought Machine",
+    ""
+   ],
+   [
+    "Faculty",
+    ""
+   ],
+   [
+    "Sky",
+    ""
+   ],
+   [
+    "BBC",
+    ""
+   ],
+   [
+    "Vodafone",
+    ""
+   ],
+   [
+    "BT",
+    ""
+   ],
+   [
+    "Capgemini",
+    ""
+   ]
+  ]
+ }
+}
