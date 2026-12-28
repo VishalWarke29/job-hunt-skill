@@ -128,7 +128,7 @@ def hub_files(a, u, c, root):
 def page(d, title): wr(d + '/index.html', open(A('hub', 'index.html'), encoding='utf-8').read().replace('<title>Job hunt hub</title>', '<title>%s</title>' % title.replace('&', '&amp;').replace('<', '&lt;'), 1))
 def tools(d):
     os.makedirs(d + '/tools', exist_ok=True)
-    for f in ('jobhunt.py', 'kit_check.py', 'resume_match.py', 'posting_lines.py', 'vocab.py', 'outreach.py', 'project_brief.js'): shutil.copy(os.path.join(HERE, f), d + '/tools/' + f)
+    for f in ('jobhunt.py', 'kit_check.py', 'ats_review.py', 'resume_match.py', 'posting_lines.py', 'vocab.py', 'outreach.py', 'project_brief.js'): shutil.copy(os.path.join(HERE, f), d + '/tools/' + f)
     shutil.copy(os.path.join(SKILL, 'references', 'runbook.md'), d + '/tools/runbook.md')
 def hubs(root):
     H = {}
@@ -244,7 +244,7 @@ def tasks(root, every=None, contacts=False, outreach=False, inbox=False, closed=
 def check(root):
     H = hubs(root); bad = []; warn = []
     for c, (d, u) in H.items():
-        for f in ('index.html', 'context/profile.md', 'resume/main.tex', 'data/jobs.json', 'data/specs.json', 'data/jds.json', 'data/email_list.json', 'data/outreach.json', 'data/alerts.json', 'profiles/profiles.json', 'specs/Master.json', 'tools/jobhunt.py', 'tools/kit_check.py', 'tools/runbook.md'):
+        for f in ('index.html', 'context/profile.md', 'resume/main.tex', 'data/jobs.json', 'data/specs.json', 'data/jds.json', 'data/email_list.json', 'data/outreach.json', 'data/alerts.json', 'profiles/profiles.json', 'specs/Master.json', 'tools/jobhunt.py', 'tools/kit_check.py', 'tools/ats_review.py', 'tools/runbook.md'):
             if not os.path.exists(os.path.join(d, f)): bad.append('%s: %s is missing' % (c, f))
         t = u['hubs'].get(c, {}).get('title', '')
         if len(H) > 1 and c == G: bad.append('a general hub next to country hubs: give it a country name (add-country --current)')

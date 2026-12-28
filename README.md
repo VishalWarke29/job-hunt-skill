@@ -98,6 +98,21 @@ What the job status means:
 
 A job with a low resume match (under 75%, you can change it) is hidden, not deleted.
 
+### The ATS score
+
+Every time a resume is made, an ATS reviewer reads the finished PDF the way hiring software does and gives one exact score out of 100:
+
+| Part | Points | What it checks |
+|---|---|---|
+| Reads cleanly | 20 | 1 page, clean text, normal headings, your email and phone, every job title and date |
+| Skill words | 40 | How many of the posting's skill words are on the page |
+| Requirements | 30 | How many of the posting's requirements your points prove |
+| Job title | 10 | The words of the job title in your summary or titles |
+
+- The same resume and the same posting always give the same score.
+- It lists words you have but did not write, so they can be added. Words you do not have are never added.
+- It is this skill's own test. Companies do not publish the score of their software, so read it as a guide.
+
 ## Commands you will use most
 
 Type `/job-hunt` and then:
@@ -108,6 +123,7 @@ Type `/job-hunt` and then:
 | Find new jobs now | `search` |
 | See all jobs at one company | `company <name>` |
 | Prepare one job | `apply <job>` or paste the posting |
+| Get the ATS score of a resume | `ats <job>` |
 | Answer a form | `answers <job>` and a screenshot |
 | Check which jobs are still open | `verify all` |
 | Look for tests, interviews and rejections in email | `inbox` |

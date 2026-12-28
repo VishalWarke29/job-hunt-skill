@@ -15,7 +15,7 @@
 | Only the resume, or only the letter | `resume <job>`, `cover <job>` | |
 | One resume for all roles at a company | `resume for <company>` | putting it into the kits |
 | Keep a resume as it is | `lock <job or resume>`, `unlock ...` | |
-| Check the kits | `check`, `match`, `verify` | |
+| Check the kits | `check`, `match`, `ats`, `verify` | |
 | Answer form questions | `answers <job>` + screenshot | |
 | Look for interviews, tests and offers in the email | `inbox` | |
 | What waits on the user | `status` | |
@@ -51,6 +51,7 @@ Put a hub's country first when there is more than one: `/job-hunt india search`.
 - **company** <name>: open the employer's own job site live and list every open role that could fit, with the match, what blocks it (citizenship, export rules, graduation date, years) and what was not read. Add a role to the hub only after a yes.
 - **lock** / **unlock** <job or resume>: `lock` puts "Approved by the user on <date>: do not change or rebuild <file>." at the start of `notes` on every job that uses the file (the kit check looks for "do not change or rebuild") and one line in the context. No task and no command changes, rebuilds or replaces it until `unlock` takes both out.
 - **match** [job | all]: role fit, resume match, true fit, what is held but not shown, true gaps.
+- **ats** [job | all]: act as the ATS reviewer on the finished resume PDF (`tools/ats_review.py`): the exact score out of 100 with its four parts, the words the user has that are missing on the page, the words they do not have, and what is wrong with the file. Then offer the true repairs in one line; a locked resume is only scored. `apply`, `resume` and every scheduled kit run do this by themselves.
 - **check** [job | all]: run `tools/kit_check.py` on the **live** files, repair, publish, run it again on the live hub. Report the counts per hub and the age of the last run.
 - **verify** [all]: open the unverified roles, or all shown ones, live and close what is gone; name what could not be checked. Every day by itself: `setup.py tasks <folder> --closed` (needs the user's computer on with the desktop app open). **duplicates**: find the same job saved twice; list before changing.
 - **jd <job>**: show the deadline, the saved posting and its must-haves. **deadlines** [all]: every job not applied to with a closing date, nearest first, then the rolling ones; `all` also opens the pages and looks for missing dates.

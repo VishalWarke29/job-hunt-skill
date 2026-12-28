@@ -11,8 +11,10 @@ def facts(profile):
         if keep and not re.search(r'\bplanned\b|not set',ln,re.I): out.append(ln)
     return '\n'.join(out)
 def held_words(profile,user):
-    f=facts(profile); have={str(x).lower() for x in (user or {}).get('skills_held',[])}
-    return [(n,re.compile(r,re.I),n.lower() in have or bool(re.search(r,f,re.I))) for n,r in V]
+    have={str(x).lower() for x in (user or {}).get('skills_held',[])}
+    if have: return [(n,re.compile(r,re.I),n.lower() in have) for n,r in V]   # the user's own list decides: reading the context text took "go to" for the language Go
+    f=facts(profile)
+    return [(n,re.compile(r,re.I),bool(re.search(r,f,re.I))) for n,r in V]
 SEC=[('nice',r'nice to have|preferred|bonus|good to have|strong plus|desirable|plus\b'),
      ('req',r'requirement|required|qualification|who they want|who you are|what they ask|must[- ]have|looking for|what they look for|essential|you (have|are|bring)|about you|skills'),
      ('duty',r'responsibilit|what you|the role|^role|about the role|problems|you will|work on|the job|day to day|opportunity|overview'),

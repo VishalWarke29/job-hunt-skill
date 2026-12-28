@@ -10,7 +10,7 @@
 --pdf    also open each local resume PDF and check that it is exactly 1 page and names the right employers.
 Exit code 0 = every kit is ready. 1 = at least one kit needs repair: fix it, then run this again. Never finish a run on 1 without naming the kits.
 """
-import json, os, re, subprocess, sys, datetime
+import json, os, re, subprocess, sys, datetime, hashlib
 MIN_MATCH = 75   # default; config/user.json "min_match" wins
 base = lambda p: os.path.basename(str(p or ''))
 norm = lambda s: re.sub(r'[^a-z0-9]+', '', str(s).lower())
@@ -80,6 +80,12 @@ def main(a):
                 for n in stale(str(j.get('yc_note') or '')): P.append('YC message says he has not used %s' % n)
                 if not isinstance(T.get(j['id']), str) or len(T[j['id']]) < 200: P.append('job description is not saved')
                 if not isinstance(j.get('resume_match'), dict): P.append('no resume match')
+                q = j.get('ats_review')   # tools/ats_review.py, run on the finished PDF
+                if not isinstance(q, dict): P.append('no ATS score')
+                else:
+                    f = os.path.join(root, 'resumes', r); same = q.get('file') == r and (q.get('parts') or {}).get('proof', [None])[0] == round(30 * (m or 0) / 100, 1)
+                    if same and pdf and os.path.exists(f): same = q.get('text_id') == hashlib.sha256(re.sub(r'\s+', ' ', subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout).strip().encode()).hexdigest()[:16]
+                    if not same: P.append('ATS score is older than the resume: run ats_review.py again')
                 n = sum(1 for x in ((j.get('review') or {}).get('rows') or []) if isinstance(x, dict) and x.get('match') == 'Judge by reading')
                 if n: P.append('%d posting lines still to judge by reading' % n)
                 if (j.get('review') or {}).get('level') not in ('posting lines', 'posting lines (auto)'): P.append('not reviewed line by line')

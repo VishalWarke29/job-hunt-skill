@@ -36,19 +36,27 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 4. **Rework** until every Strong and Partial row is proven by a point or the summary, not only the skills line. A Missing row never goes on the resume.
 5. **Cover letter:** plain story, one true reason for this company, gaps stated plainly, no digits, about 250 to 320 words, written for this role only.
 6. Build: `python3 tools/jobhunt.py resume resume/main.tex <temp spec> resumes` and `python3 tools/jobhunt.py cover <temp spec> cover_letters`. The resume must be exactly 1 page: cut words, never the font. Look at the page once.
-7. Save on the job: `resume_file`, `cover_file`, `jd_file`, `review` {level: "posting lines", rows, gaps, changes, checked}, `resume_match` {resume_match, true_fit, requirements, held_not_shown, skills_line_only, true_gaps, blocked, before, checked}. Weights 3 / 2 / 1; credit 1 in a point or the summary, 0.7 in the skills line only, 0.4 for Partial, 0 for Missing.
-8. `Kit ready` only when the number is at or above `min_match` and the kit check passes. Never drop a row, soften a weight or call a Partial Strong to get there.
-9. For a job on YC, also write `yc_note`: "Hi <first name>, I'm <name>, <intro from the context>, applying for the <role> role.", 2 to 4 true sentences, why this company, and the public resume link if there is one.
+7. **ATS review, for every kit, every time a resume is built or changed.** Act as the ATS reviewer: look only at the finished PDF and the saved posting, not at what you meant to write. Run `python3 tools/ats_review.py . <job id> --write` in the work folder. It gives one exact score out of 100: the file reads cleanly 20, skill words of the posting on the page 40, requirements proven 30, job title words 10.
+   - `fix`: repair the file or the summary (the job title belongs in the summary when it is true).
+   - `add`: words the user has. Put each one into a point, the summary or the skills line only where the context has a true line for it, in the posting's spelling. No true line = leave it out.
+   - `gaps`: never put them on the resume, also not in the skills line.
+   - Build again and run the review again, up to three rounds, until `add` and `fix` hold nothing that can truthfully be repaired. Still exactly 1 page.
+   - A locked resume ("do not change or rebuild") is scored but not changed.
+   - The number comes from the script. Never type, round up or estimate it, and never change the script or the posting to raise it. In the final message give each new kit as "company, role: resume match X, ATS Y". It is our own fixed test: never call it the score a company will see.
+8. Save on the job: `resume_file`, `cover_file`, `jd_file`, `review` {level: "posting lines", rows, gaps, changes, checked}, `resume_match` {resume_match, true_fit, requirements, held_not_shown, skills_line_only, true_gaps, blocked, before, checked}, `ats_review` (step 7 writes it). Weights 3 / 2 / 1; credit 1 in a point or the summary, 0.7 in the skills line only, 0.4 for Partial, 0 for Missing.
+9. `Kit ready` only when the resume match is at or above `min_match`, the ATS review is saved, and the kit check passes. Never drop a row, soften a weight or call a Partial Strong to get there.
+10. For a job on YC, also write `yc_note`: "Hi <first name>, I'm <name>, <intro from the context>, applying for the <role> role.", 2 to 4 true sentences, why this company, and the public resume link if there is one.
 
 ## Kit run
 
 1. Recheck links live: every `unverified` job, then up to 30 New or Kit ready jobs, oldest check first. Gone = `Closed`. Merge duplicates.
    **Order and deadlines.** Build the kit of the job with the nearest `deadline` first. A job without `deadline_checked`: look for the deadline when you open its posting ("Search run", Deadline).
 2. Build kits for open roles that have none, best role fit first, up to 6.
-3. Rework up to 10 hidden roles, nearest to the limit first; all of them again when the context gained a job, skill or project. Those that reach the limit come back by themselves.
-4. Bring up to 10 older kits up to date: no `resume_match`, level "posting lines (auto)" or "keywords", or a review older than the posting.
-5. Drive, if connected and folder ids are saved: upload each new or rebuilt resume, cover letter and posting to this hub's folders (up to 30). **Set `disableConversionToGoogleType` to true for PDF, Word and Markdown files**, and check the `mimeType` in the answer: without it Drive turns a PDF into a Google Doc and the layout is lost. If that happened, upload again and trash the Google Doc. Trash an older copy only when you rebuilt that file. Never change sharing.
-6. **More than one Google account:** a country can have its own account (`drive_copies` in `config/user.json`: `account`, `resumes`, `covers`). Then upload the same resume and cover letter to that account's folders too, with that account's Drive tools, so the resume is also in the account the mail leaves from. Check which account a Drive tool belongs to before writing. That account not connected to Drive = keep the main copy, write "copy to <account> waiting" in the run notes, and upload the missing ones on the next run. Never put a file in the wrong account and never share one to make up for it.
+3. **ATS review for all:** run `tools/ats_review.py . all --write` on the kits whose PDF is in the work folder; a kit with no `ats_review` or an old one is reviewed first (save its resume from the hub, then step 7 of "Kit steps").
+4. Rework up to 10 hidden roles, nearest to the limit first; all of them again when the context gained a job, skill or project. Those that reach the limit come back by themselves.
+5. Bring up to 10 older kits up to date: no `resume_match`, level "posting lines (auto)" or "keywords", or a review older than the posting.
+6. Drive, if connected and folder ids are saved: upload each new or rebuilt resume, cover letter and posting to this hub's folders (up to 30). **Set `disableConversionToGoogleType` to true for PDF, Word and Markdown files**, and check the `mimeType` in the answer: without it Drive turns a PDF into a Google Doc and the layout is lost. If that happened, upload again and trash the Google Doc. Trash an older copy only when you rebuilt that file. Never change sharing.
+7. **More than one Google account:** a country can have its own account (`drive_copies` in `config/user.json`: `account`, `resumes`, `covers`). Then upload the same resume and cover letter to that account's folders too, with that account's Drive tools, so the resume is also in the account the mail leaves from. Check which account a Drive tool belongs to before writing. That account not connected to Drive = keep the main copy, write "copy to <account> waiting" in the run notes, and upload the missing ones on the next run. Never put a file in the wrong account and never share one to make up for it.
 
 ## Contact run
 
