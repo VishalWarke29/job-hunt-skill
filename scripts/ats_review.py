@@ -25,6 +25,7 @@ from vocab import V
 VERSION = 1
 NOT_WORDS = {'5+ years', '3+ years', 'PhD', 'US citizen/clearance', 'Startup', 'Customer-Facing'}   # conditions and traits, not skill words
 LEVEL = set('a an and the of for in at to with or on i ii iii iv v 1 2 3 junior jr senior sr mid level entry early career new grad graduate associate staff lead principal intern program programme 2026 2027 full time remote hybrid us uk eu india'.split())
+WEAK = re.compile(r'(?i)^(worked (on|with)|helped|assisted|responsible for|participated)\b')   # openers that hide what the user did
 norm = lambda s: re.sub(r'[^a-z0-9]+', '', str(s).lower())
 flat = lambda s: re.sub(r'\s+', ' ', re.sub(r'[\u2010-\u2015]', '-', s)).lower()
 plain = lambda s: re.sub(r'\s+', ' ', re.sub(r'\\textbf\{([^}]*)\}', r'\1', s).replace('\\&', '&').replace('\\', '').replace('--', '-')).strip()
@@ -77,6 +78,10 @@ def review(pdf, j, spec, posting, user, profile):
     hit = [w for w in tw if re.search(r'(?<![a-z])' + re.escape(w), top)]
     parts['title'] = [round(10 * len(hit) / len(tw), 1), 10]
     if len(hit) < len(tw): fix.append('job title words not in the summary: ' + ', '.join(w for w in tw if w not in hit))
+    for e in (spec or {}).get('experience', []):
+        bl = e.get('bullets') or []; num = [bool(re.search(r'\\textbf\{[^}]*\d', b)) for b in bl]
+        fix += ['weak first words: ' + ' '.join(plain(b).split()[:6]) for b in bl if WEAK.search(plain(b))]
+        if any(num) and not num[0]: fix.append('%s: put a point with a measured result first' % plain(e.get('company', '')))
     score = round(100 * sum(a for a, b in parts.values()) / sum(b for a, b in parts.values()))
     return dict(score=score, parts=parts, words_found=on, add=[n for n in off if held.get(n)], gaps=[n for n in off if not held.get(n)], fix=fix, thin=not W,
                 file=os.path.basename(pdf), text_id=text_id(t), checked=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), version=VERSION)

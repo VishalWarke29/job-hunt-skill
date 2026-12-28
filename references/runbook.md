@@ -33,6 +33,12 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 1. **Rows before the resume.** From the posting alone write one row per duty and requirement line (at least 10 when it has them), each with a weight: critical (in the title, required or repeated), high (central), meaningful (nice to have).
 2. Rate each row Strong, Partial or Missing from the context file only, with the line that proves it. `python3 tools/resume_match.py data/jobs.json data/specs.json data/jds.json <job id> --write` gives a first pass; lines it marks "Judge by reading" are yours to rate and weight.
 3. **Write the spec** (start from `specs/Master.json`; format in `tools/jobhunt.py`) and save it in `data/specs.json` under the resume file's name. Summary: 3 to 4 plain lines for this posting, no "I". Points: from the experience bank, closest first, the posting's words where true, numbers unchanged. Projects: up to two built ones that prove the most rows. Skills: only held ones, the posting's first. `section_order` by weight.
+3b. **Resume writing rules** (from the resume guide the user chose, 2026-12-28). For every resume built or changed:
+   - Each point says what was done, how, and the measured result: action verb first, then the number. Never start with "Worked on", "Worked with", "Helped", "Assisted", "Responsible for" or "Participated".
+   - Inside each job the point with the biggest measured result comes first.
+   - Two printed lines at most per point (about 250 letters).
+   - One plain column: no tables, text boxes, photos, icons or text in the page header or footer.
+   - No measured number = write the point without one and list the question for the user. Never put a guess or a placeholder on a resume.
 4. **Rework** until every Strong and Partial row is proven by a point or the summary, not only the skills line. A Missing row never goes on the resume.
 5. **Cover letter:** plain story, one true reason for this company, gaps stated plainly, no digits, about 250 to 320 words, written for this role only.
 6. Build: `python3 tools/jobhunt.py resume resume/main.tex <temp spec> resumes` and `python3 tools/jobhunt.py cover <temp spec> cover_letters`. The resume must be exactly 1 page: cut words, never the font. Look at the page once.
