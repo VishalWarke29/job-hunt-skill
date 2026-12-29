@@ -128,6 +128,16 @@ One general resume per contact set, always current. Do this in the same turn whe
 
 **Files go to Drive, not to the user's computer**, unless they ask for a folder there.
 
+## Keep the context current
+
+At the end of every piece of work, in a chat or in a scheduled run, ask: did anything new come up that the next session must know? A fact or preference the user gave, a rule, a correction, a yes or no, answers written for a form, an open question, a mistake found on one of their pages. If yes:
+
+1. Read the live `context/profile.md` again (another run may have changed it), change only your part, and add one change log line: date, what, who said it.
+2. Save it to every hub it concerns, then the Drive copy, and trash the one it replaces.
+3. Several small things in a row may go in one save, but never later than the end of that work.
+
+Do not save guesses, passwords, codes, or private details that no application needs. If the save fails, tell the user what is not saved.
+
 ## Fact change
 
 When the user corrects a fact about themselves (place, date, title, employer name, degree):
