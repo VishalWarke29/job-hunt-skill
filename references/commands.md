@@ -62,6 +62,12 @@ Put a hub's country first when there is more than one: `/job-hunt india search`.
 - **verify** [all]: open the unverified roles, or all shown ones, live and close what is gone; name what could not be checked. Every day by itself: `setup.py tasks <folder> --closed` (needs the user's computer on with the desktop app open). **duplicates**: find the same job saved twice; list before changing.
 - **jd <job>**: show the deadline, the saved posting and its must-haves. **deadlines** [all]: every job not applied to with a closing date, nearest first, then the rolling ones; `all` also opens the pages and looks for missing dates.
 - **people <company>**: 3 to 4 people, a LinkedIn link you really saw or a search link, and a note of 200 characters or fewer each, in different words.
+- **jack** [setup | search <words> | emails | radar]: Jack & Jill (jackandjill.ai), a free job agent with its own official plugin called "Jack" and a connector.
+  - `setup`: search the plugin directory for "Jack" and show the add card; the user signs in with LinkedIn themselves. Then load the plugin's own skill and follow it. Read his profile and search brief first and compare them with the context: a wrong title, date, level or place there gives wrong matches. List what differs; change the profile, the brief or visibility only after a yes to each change, because hiring managers see the profile.
+  - `emails`: works without the connector. Read the mails from jack@jackandjill.ai with the user's mail connector (read only) and take company, role, place and pay from them.
+  - `search`, `radar`: with the connector. Look only.
+  - Every role from Jack is a lead, not a job yet: many ask for more years than the user has. Open the employer's own page, check it is open and check the level, visa and place, then treat it like any other posting. Save the employer's link, never Jack's. Source "Jack & Jill".
+  - An introduction puts the user in front of a real person and cannot be undone: ask for one only after a clear yes to that one role. Never save, pass or apply there without being asked.
 - **jobright**: read the user's list in a browser where they are already signed in. Never type their password. Apply on the employer's page, not there.
 
 ## Writing

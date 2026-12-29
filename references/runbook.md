@@ -20,6 +20,7 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 
 1. Read section 2 of the context (roles, level, places, work authorization) and `boards_by_country`, `company_boards` in `config/user.json`. For a general hub search every place the preferences allow.
 2. Search each board, several searches per turn, with different role words. Also open the next `company_boards_per_run` company career sites from the list, in rotation; write in the run notes where you stopped.
+2b. **Jack & Jill**, only when `sources.jack_jill` in `config/user.json` is true (the user said yes to it for the scheduled searches): read the newest mails from jack@jackandjill.ai (read only) and, if the Jack connector is there, one search. Leads only, at most 3 of the run's new roles; the rest as `jack` in the commands says. Never ask for an introduction, never change the profile.
 3. Skip duplicates: same link, same employer job id, or same company + role + place, in this hub or another one of the user's.
 4. **Open the posting live.** A stored copy older than 2 days, a search page or an aggregator copy is no proof. Page gone = do not add. Not checkable = do not add; list it under "could not verify". Never build or guess a link.
 5. Rule out what the user cannot meet (level, citizens only, no sponsorship when they need it, graduation date) and say so.
