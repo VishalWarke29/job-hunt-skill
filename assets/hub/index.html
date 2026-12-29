@@ -41,6 +41,7 @@ a{color:var(--accent)} button{font:inherit}
 .nx .kind{background:#1b1400;color:#ffd21f;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
 .nx .due{background:#c4161c;color:#fff;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
 .nx .do{font-weight:600}
+.nx .reply{border:1.5px solid #1b1400;border-radius:8px;padding:10px 14px} .nx .reply summary{cursor:pointer;font-weight:600;min-height:32px} .nx .reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
 .nx .btn{background:#fff;color:#1b1400;border-color:#1b1400} .nx .btn.primary{background:#1b1400;color:#fff}
 #next .calm{color:var(--muted);margin:0} #next.on .calm{color:#1b1400;margin-top:12px;font-size:14px}
 #next.on #watch .btn,#next.on #ndone .btn{background:#fff;color:#1b1400;border-color:#1b1400}
@@ -647,6 +648,7 @@ function renderNext(){
   const done=a=>put(a,'I finished it','Done','Mark '+a.company+' as finished');
   const mail=a=>/^https:\/\/mail\.google\.com\//.test(a.email_url||'')?link(a.email_url,'Open the email ↗','btn primary'):null;
   $('nx-list').replaceChildren(...act.map(a=>{const c=el('div','nx'),h=el('div','nh');h.append(el('span','kind',KINDS[a.kind]||'Next step'),el('b',null,a.company+(a.role?', '+a.role:'')));const du=dueText(a);if(du)h.append(el('span','due',du));c.append(h,el('p',null,a.what||''),el('p','do',a.do||''));
+    if(a.reply&&a.reply.text){const q=el('details','reply');q.open=true;q.append(el('summary',null,'Your reply, ready to copy'));q.append(el('p',null,a.reply.text),copyBtn(a.reply.text,'Copy the reply'));c.append(q)}
     const r=el('div','row');const m=mail(a);if(m)r.append(m);r.append(done(a));if(a.received)r.append(el('span','jm','Email of '+a.received+(a.account?' in '+a.account:'')));c.append(r);return c}));
   $('watch').hidden=!wat.length;$('nx-ws').textContent=wat.length+(wat.length===1?' conversation':' conversations')+' waiting for an answer';
   $('nx-w').replaceChildren(...wat.map(a=>{const l=el('li',null,a.company+(a.role?', '+a.role:'')+': '+(a.what||'')+' '+(a.do||''));const m=mail(a);if(m){m.className='btn';l.append(' ',m)}l.append(' ',done(a));return l}));
