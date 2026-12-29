@@ -205,6 +205,7 @@ Your backup has your personal data. Keep it private.
 | `references/` | Steps for setup, search, kits, emails and moving |
 | `scripts/` | Small programs that make PDFs, check kits and set things up |
 | `assets/` | The page and the resume layout |
+| `assets/` | Connect Jack & Jill and check its roles |
 
 ## Tests
 
