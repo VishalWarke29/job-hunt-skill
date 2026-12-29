@@ -129,6 +129,7 @@ Type `/job-hunt` and then:
 | Look for tests, interviews and rejections in email, with a ready reply when one is needed | `inbox` |
 | See what waits on you | `status` |
 | See which jobs close soon | `deadlines` |
+| Connect Jack & Jill and see which of its roles fit | `jack` |
 | Find people at a company | `people <company>` |
 | Write email drafts | `outreach 5` |
 | Add a new fact about you | `context add <fact>` |
@@ -205,7 +206,6 @@ Your backup has your personal data. Keep it private.
 | `references/` | Steps for setup, search, kits, emails and moving |
 | `scripts/` | Small programs that make PDFs, check kits and set things up |
 | `assets/` | The page and the resume layout |
-| `assets/` | Connect Jack & Jill and check its roles |
 
 ## Tests
 
