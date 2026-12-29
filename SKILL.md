@@ -51,7 +51,7 @@ Job: `{id, found, company, role, location, pay, source, url, link_state, link_ch
 - **"Ready" is checked, not assumed.** Run `tools/kit_check.py` before publishing and again on the live hub. Never say a kit is ready unless it passed in this turn.
 - **Every kit gets an ATS review.** After each build act as the ATS reviewer: `tools/ats_review.py` reads the finished PDF against the posting and gives one exact score out of 100. Repair what can truthfully be repaired, run it again, and report the number as the script gives it. It is this skill's own fixed test, never "the score the company sees".
 - **Live links only.** Open the posting now; a stored copy is no proof.
-- Resume exactly 1 page, header unchanged. Letter 1 page, no digits, written for one role.
+- Resume exactly 1 page, in the layout of `resume/main.tex`, contact line unchanged. Letter 1 page, no digits, written for one role.
 - **The user sends on LinkedIn.** Never send a connection request or a message there, open it with a tool, or build something that does.
 - **The user applies.** Never submit, sign in, accept terms, or fill a form. Never type a password or accept a key or code in chat.
 - **No email leaves without a yes to that exact email**, unless the user said in chat that written emails may leave by a schedule (`outreach.approval` "auto"). Set to "self", the user presses send and nothing is ever sent for them. Never one text to many people.

@@ -1,128 +1,50 @@
-\documentclass[%%PAPER%%,9pt]{article}
-
-\usepackage{latexsym}
-\usepackage[empty]{fullpage}
-\usepackage{titlesec}
-\usepackage{marvosym}
-\usepackage[usenames,dvipsnames]{color}
-\usepackage{verbatim}
-\usepackage{enumitem}
+% Resume template (clean layout). Needs XeLaTeX: in Overleaf choose Menu, Compiler, XeLaTeX.
+% The part between SUMMARY and EDUCATION is filled in by tools/jobhunt.py for each job.
+\documentclass[10pt,%%PAPER%%]{article}
+\usepackage[top=0.5in,bottom=0.45in,left=0.6in,right=0.6in]{geometry}
+\usepackage{fontspec,enumitem,titlesec,xcolor}
 \usepackage[hidelinks]{hyperref}
-\usepackage{fancyhdr}
-\usepackage[english]{babel}
-\usepackage{tabularx}
-\IfFileExists{fontawesome5.sty}{\usepackage{fontawesome5}}{}
-\usepackage{multicol}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\DeclareUnicodeCharacter{2212}{-}
-\setlength{\multicolsep}{-3.0pt}
-\setlength{\columnsep}{-1pt}
-\input{glyphtounicode}
-\providecommand{\tgt}[1]{#1} % marks a TARGET number that is not measured yet
 
+% Font: Carlito (same shapes as Calibri). The next one found is used when it is missing.
+\IfFontExistsTF{Carlito}{\setmainfont{Carlito}[Ligatures={NoCommon,TeX}]}{%
+  \IfFontExistsTF{Calibri}{\setmainfont{Calibri}[Ligatures={NoCommon,TeX}]}{%
+    \IfFontExistsTF{Lato}{\setmainfont{Lato}[Ligatures={NoCommon,TeX},Scale=0.92]}{}}}
 
-%----------FONT OPTIONS----------
-% sans-serif
-% \usepackage[sfdefault]{FiraSans}
-% \usepackage[sfdefault]{roboto}
-% \usepackage[sfdefault]{noto-sans}
-% \usepackage[default]{sourcesanspro}
-
-% serif
-% \usepackage{CormorantGaramond}
-% \usepackage{charter}
-
-
-% \pagestyle{fancy}
-\fancyhf{} % clear all header and footer fields
-\fancyfoot{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-% Adjust margins
-\addtolength{\oddsidemargin}{-0.6in}
-\addtolength{\evensidemargin}{-1in}
-\addtolength{\textwidth}{1.2in}
-\addtolength{\topmargin}{-.7in}
-\addtolength{\textheight}{1.3in}
-
-\urlstyle{same}
-
-\raggedbottom
+\definecolor{lk}{HTML}{0B57A4}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
 \raggedright
-\setlength{\tabcolsep}{0in}
+\raggedbottom
 
-% Sections formatting
-\titleformat{\section}{
-  \vspace{-4pt}\scshape\raggedright\large\bfseries
-}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+% Spacing: jobhunt.py tries the roomy value first and tightens it a little when the page is full.
+\newcommand{\cvstretch}{1.07}
+\newcommand{\cvsecgap}{8pt}
+\newcommand{\cvjobgap}{5pt}
 
-% Ensure that generate pdf is machine readable/ATS parsable
-\pdfgentounicode=1
+\titleformat{\section}{\fontsize{10.8}{12}\selectfont\bfseries}{}{0em}{\MakeUppercase}[\vspace{-7pt}\rule{\textwidth}{0.5pt}]
+\setlist[itemize]{leftmargin=13pt,labelsep=6pt,itemsep=1pt,topsep=1pt,parsep=0pt,partopsep=0pt}
 
-%-------------------------
-% Custom commands
-\newcommand{\resumeItem}[1]{
-  \item\small{
-    {#1 \vspace{-2pt}}
-  }
-}
-
-\newcommand{\classesList}[5]{
-    \item\small{
-        {#1 #2 #3 #4 #5 \vspace{-2pt}}
-  }
-}
-
-\newcommand{\resumeSubheading}[4]{
-  \vspace{-2pt}\item
-    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
-      \textbf{#1} & \textbf{\small #2} \\
-      \textit{\small#3} & {\small #4} \\
-    \end{tabular*}\vspace{-7pt}
-}
-
-\newcommand{\resumeSubSubheading}[3]{
-    \item
-    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
-      \textit{\small#1} & \textit{\small #2} \\
-    \end{tabular*}\vspace{-7pt}
-}
-
-\newcommand{\resumeProjectHeading}[2]{
-    \item
-    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
-      \small#1 & \textbf{\small #2}\\
-    \end{tabular*}\vspace{-7pt}
-}
-
-\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
-
-\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
-\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
-
-\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0in, label={}]}
-\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
-\newcommand{\resumeItemListStart}{\begin{itemize}}
-\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
-
-%-------------------------------------------
-%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \cvjob{company}{what the company does}{place}{title}{dates}
+\newcommand{\cvjob}[5]{\textbf{#1}\if\relax\detokenize{#2}\relax\else{} | \textit{#2}\fi\hfill #3\par\textbf{#4}\hfill #5\par}
+% \cvproject{name}{tools}
+\newcommand{\cvproject}[2]{\textbf{#1}\if\relax\detokenize{#2}\relax\else{} | \textit{#2}\fi\par}
+% \cvschool{school}{degree}{dates}
+\newcommand{\cvschool}[3]{\textbf{#1} | #2\hfill #3\par}
+\newcommand{\cvskill}[2]{\textbf{#1:} #2\par}
+\newcommand{\cvlink}[2]{\href{#1}{\textcolor{lk}{\underline{#2}}}}
 
 \begin{document}
-\vspace{-10pt}
+\linespread{\cvstretch}
+\titlespacing*{\section}{0pt}{\cvsecgap}{1pt}
+\fontsize{10}{12}\selectfont
 \begin{center}
-    {\fontsize{18pt}{18pt} \textbf{%%NAME%%}} \\ \vspace{1pt}
+{\fontsize{16}{18}\selectfont\textbf{\MakeUppercase{%%NAME%%}}}\\[1pt]
+%-----------HEADLINE-----------
 %%CONTACT%%
-    \vspace{-8pt}
 \end{center}
-\vspace{-10pt}
+\vspace{-7pt}
 %-----------SUMMARY-----------
 %-----------EDUCATION-----------
 \section{Education}
-\resumeSubHeadingListStart
 %%EDUCATION%%
-\resumeSubHeadingListEnd
 \end{document}

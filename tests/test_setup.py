@@ -46,3 +46,18 @@ def test_no_personal_data():
     for f in ROOT.rglob("*"):
         if f.is_file() and ".git" not in f.relative_to(ROOT).parts and f.suffix in {".md", ".py", ".html", ".json", ".sh", ".js", ".tex"}:
             assert not bad.search(f.read_text(encoding="utf-8")), f
+
+
+def test_resume_layout(tmp_path):
+    """The body of a resume: newest job as given, what the company does, headline, no bold in points, no phone on a public copy."""
+    hub = next(p for p in make(tmp_path).iterdir() if p.is_dir())
+    code = """
+import sys, json; sys.argv = ['jobhunt.py']; sys.path.insert(0, 'tools'); import jobhunt as J
+main = open('resume/main.tex', encoding='utf-8').read(); spec = json.load(open('specs/Master.json', encoding='utf-8'))
+spec['headline'] = 'Data Analyst | SQL'; spec['experience'][0]['bullets'][0] = r'Cut time \\\\textbf{40\\\\%} for \\\\textbf{12} stores.'
+t = J.clean_body(main, spec); p = J.public_copy(t)
+assert 'Grocery chain' in t and 'Data Analyst | SQL' in t and r'Cut time 40\\\\% for 12 stores.' in t and '%%' not in t
+assert '555' in t and '555' not in p and 'alex@example.com' in p
+"""
+    r = subprocess.run([sys.executable, "-c", code.replace("\\\\\\\\", "\\\\").replace("\\\\", "\\")], cwd=hub, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

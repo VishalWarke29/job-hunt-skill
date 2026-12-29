@@ -28,7 +28,7 @@ A missing connector never stops setup. The user connects it in the app under Cus
 4. Right to work in each country. If they skip it: NOT SET, never guessed.
 5. How often to search: every hour, every 3 hours or once a day. Say that every run uses their plan's usage, so hourly in several countries uses the most.
 
-Read the resume yourself and list back the jobs, titles and dates you will lock. They confirm those before anything is built. Ask about anything unclear; never fill a hole.
+Read the resume yourself and list back the jobs, titles and dates you will lock. They confirm those before anything is built. Ask about anything unclear; never fill a hole. For each job also ask in a few words what the company does (`about` in the answers file); the resume shows it next to the name.
 
 ## 3. Build
 

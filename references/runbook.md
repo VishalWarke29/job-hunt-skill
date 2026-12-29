@@ -38,10 +38,14 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
    - Inside each job the point with the biggest measured result comes first.
    - Two printed lines at most per point (about 250 letters).
    - One plain column: no tables, text boxes, photos, icons or text in the page header or footer.
+   - **Layout** (`resume/main.tex`, clean layout): name, one `headline` line (main title, then two true strengths), contact line, Summary, Experience, Projects, Skills, Education. Jobs newest first. Each job shows in one short line what the company does (`company_about` in `config/user.json`, or `about` on the job). No bold inside points and no "tech" lines: tools go into the points and the skills section. US Letter for the US and Canada, A4 elsewhere.
+   - Results before tools, in words a recruiter outside the field understands: people, time, money, users. "Cut research time 40% with ..." beats "Built a multi-stage ...".
+   - Space goes to the newest and best fitting jobs: 3 to 5 points there, 1 or 2 in older ones. Two projects.
+   - Who used it and who was led belong in the first point of the main job, when the context has it.
    - No measured number = write the point without one and list the question for the user. Never put a guess or a placeholder on a resume.
 4. **Rework** until every Strong and Partial row is proven by a point or the summary, not only the skills line. A Missing row never goes on the resume.
 5. **Cover letter:** plain story, one true reason for this company, gaps stated plainly, no digits, about 250 to 320 words, written for this role only.
-6. Build: `python3 tools/jobhunt.py resume resume/main.tex <temp spec> resumes` and `python3 tools/jobhunt.py cover <temp spec> cover_letters`. The resume must be exactly 1 page: cut words, never the font. Look at the page once.
+6. Build: `python3 tools/jobhunt.py resume resume/main.tex <temp spec> resumes` and `python3 tools/jobhunt.py cover <temp spec> cover_letters`. The resume must be exactly 1 page: cut words, never the font. The clean layout needs XeLaTeX; the builder tightens the spacing a little by itself before it stops at two pages. It prints a warning for tools in `tech` that are not on the page. Look at the page once.
 7. **ATS review, for every kit, every time a resume is built or changed.** Act as the ATS reviewer: look only at the finished PDF and the saved posting, not at what you meant to write. Run `python3 tools/ats_review.py . <job id> --write` in the work folder. It gives one exact score out of 100: the file reads cleanly 20, skill words of the posting on the page 40, requirements proven 30, job title words 10.
    - `fix`: repair the file or the summary (the job title belongs in the summary when it is true).
    - `add`: words the user has. Put each one into a point, the summary or the skills line only where the context has a true line for it, in the posting's spelling. No true line = leave it out.

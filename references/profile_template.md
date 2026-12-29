@@ -19,7 +19,7 @@ This file works with any AI assistant, not only the one that runs the hub. It is
 1. Only facts in this file. Never invent a project, employer, title, date, number or tool.
 2. A project goes on a resume only if its status is **built**. Never "(in progress)".
 3. One job = one title and one date range, exactly as in "Locked facts". Never changed to fit a posting.
-4. Resume: exactly 1 page, the header of `resume/main.tex` never changes. File name `{{PREFIX}}_resume_{Company}.pdf`.
+4. Resume: exactly 1 page, built from `resume/main.tex`, whose layout and contact line never change; only the `headline` line fits the role. File name `{{PREFIX}}_resume_{Company}.pdf`.
 5. Cover letter: 1 page, plain story, no digits. File name `{{PREFIX}}_cover_letter_{Company}.pdf`. Never reuse one written for another role.
 6. The assistant never sends a message, connection request, email or application. The user does that.
 7. LinkedIn: the assistant writes text to paste. It never signs in to or clicks in LinkedIn.

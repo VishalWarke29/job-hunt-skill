@@ -10,6 +10,9 @@
 spec.json: {"company","summary","experience":[{"title","location","company","dates","bullets":[],"tech"}],
             "projects":[{"name","stack","bullets":[]}],"skills":[["Label","items"]],"cover_letter":"plain text paragraphs",
             "jd_keywords":["exact job title","required skills in the posting's own words"]}  (checked against the PDF text)
+"headline" (optional, clean layout): "Main title | Strength | Strength", one line under the name.
+What each company does comes from config/user.json "company_about": {"Company": "one short line"}, or from "about" on the job.
+The clean layout prints no "tech" lines: put the tools in "skills". It needs XeLaTeX.
 Optional: "public": true removes the phone number (for the shared Drive link); "file_stem": "<Prefix>_Resume" sets the file name.
 Resume text fields are LaTeX (escape & % # as \\& \\% \\#). Cover letter is plain text.
 """
@@ -30,19 +33,74 @@ CFG.setdefault('links', []); CFG.setdefault('file_prefix', 'My')
 PREFIX = CFG['file_prefix']; SKILLS_H = CFG.get('skills_heading') or 'Technical Skills'
 plain = lambda t: re.sub(r'\\([&%#_$])', r'\1', str(t)).replace('---', '—').replace('--', '–')   # LaTeX text as it reads on the page
 
-def pdflatex(tex_path, outdir):
+def pdflatex(tex_path, outdir, engine='pdflatex'):
     tmp = tempfile.mkdtemp(); src = shutil.copy(tex_path, tmp)   # an empty folder of its own: TeX refuses to run inside a very large one
+    if not shutil.which(engine): sys.exit('LaTeX failed: %s is not installed on this machine' % engine)
     for _ in range(2):
-        r = subprocess.run(['pdflatex', '-interaction=nonstopmode', os.path.basename(src)], cwd=tmp, capture_output=True, text=True)
+        r = subprocess.run([engine, '-interaction=nonstopmode', os.path.basename(src)], cwd=tmp, capture_output=True, text=True, errors='replace')
+        if engine == 'xelatex': break   # the clean layout has no cross references: one pass is enough
     pdf = os.path.join(tmp, os.path.basename(tex_path)[:-4] + '.pdf')
     if not os.path.exists(pdf):
         print((r.stdout + r.stderr)[-2500:]); sys.exit('LaTeX failed')
-    out = os.path.join(outdir, os.path.basename(pdf)); shutil.copy(pdf, out)
+    out = os.path.join(outdir, os.path.basename(pdf)); shutil.copy(pdf, out); shutil.rmtree(tmp, ignore_errors=True)
     pages = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', out], capture_output=True, text=True).stdout).group(1))
     return out, pages
 
+nobold = lambda t: re.sub(r'\\textbf\{((?:[^{}]|\{[^{}]*\})*)\}', r'\1', str(t))
+STEPS = [('1.07', '8pt', '5pt'), ('1.03', '7pt', '4pt'), ('1.0', '6pt', '3pt')]   # spacing only; the text size never changes
+
+def clean_body(s, spec):
+    """The text of a resume in the clean layout (a template that has \\cvjob)."""
+    about = CFG.get('company_about') or {}
+    head = s[:s.index('%-----------SUMMARY-----------')]; tail = s[s.index('%-----------EDUCATION-----------'):]
+    edu, end = tail[:tail.rindex(r'\end{document}')].rstrip(), r'\end{document}' + '\n'
+    hl = spec.get('headline')
+    head = head.replace('%-----------HEADLINE-----------', r'{\fontsize{11}{13}\selectfont\textbf{%s}}\\[1pt]' % hl if hl else '%')
+    items = lambda L: [r'\begin{itemize}'] + [r'\item ' + nobold(b) for b in L] + [r'\end{itemize}']
+    o = ['%-----------EXPERIENCE-----------', r'\section{Experience}']
+    for i, e in enumerate(spec['experience']):
+        if i: o += [r'\vspace{\cvjobgap}']
+        o += [r'\cvjob{%s}{%s}{%s}{%s}{%s}' % (e['company'], e.get('about') or about.get(plain(e['company']), ''), e['location'], e['title'], e['dates'])] + items(e['bullets'])
+    blocks = {'experience': o + [''], 'projects': [], 'education': [edu, '']}
+    if spec.get('projects'):
+        o = [r'\section{Projects}']
+        if all(len(p['bullets']) == 1 for p in spec['projects']):   # one point each: name and point on one line
+            o += [r'\begin{itemize}'] + [r'\item \textbf{%s}, %s' % (p['name'], nobold(p['bullets'][0])) for p in spec['projects']] + [r'\end{itemize}']
+        else:
+            for i, p in enumerate(spec['projects']):
+                if i: o += [r'\vspace{\cvjobgap}']
+                o += [r'\cvproject{%s}{%s}' % (p['name'], p.get('stack', ''))] + items(p['bullets'])
+        blocks['projects'] = o + ['']
+    blocks['skills'] = ['%-----------SKILLS-----------', r'\section{%s}' % SKILLS_H] + [r'\cvskill{%s}{%s}' % (a, b) for a, b in spec['skills']] + ['']
+    default = ['experience', 'projects', 'skills', 'education']
+    order = [x for x in (spec.get('section_order') or default) if x in blocks]; order += [x for x in default if x not in order]
+    body = ['%-----------SUMMARY-----------', r'\section{Summary}', nobold(spec['summary']), '']
+    for n in order: body += blocks[n]
+    return head + '\n'.join(body) + '\n' + end
+
+def public_copy(tex):   # copy for a public link: no phone number
+    return re.sub(r'\n[ \t]*\+?[\d() \-]{8,}[ \t]*(\$\|\$|\|)[ \t]*\n', '\n', tex, count=1)  # the phone line, any country
+
+def check_tgt(tex):
+    if r'\tgt{' in tex.split(r'\begin{document}')[1]:
+        sys.exit('STOP: spec uses \\tgt{} target numbers. Only measured numbers go on a resume.')
+
+def clean_resume(s, spec, outdir):
+    tex = clean_body(s, spec); check_tgt(tex)
+    if spec.get('public'): tex = public_copy(tex)
+    os.makedirs(outdir, exist_ok=True)
+    tp = os.path.join(outdir, (spec.get('file_stem') or PREFIX + '_resume_%s' % safe(spec['company'])) + '.tex')
+    for st, sec, job in STEPS:
+        t = tex
+        for k, v in (('cvstretch', st), ('cvsecgap', sec), ('cvjobgap', job)): t = re.sub(r'(\\newcommand\{\\%s\})\{[^}]*\}' % k, lambda m: m[1] + '{' + v + '}', t, count=1)
+        open(tp, 'w', encoding='utf-8').write(t); pdf, pages = pdflatex(tp, outdir, 'xelatex')
+        if pages == 1: break
+    return pdf, pages
+
 def resume(main, spec_path, outdir):
     s = open(main, encoding='utf-8').read(); spec = json.load(open(spec_path, encoding='utf-8'))
+    if r'\cvjob' in s:   # the clean layout; the code under it is for a hub that still has the older template
+        return read_back(spec, *clean_resume(s, spec, outdir))
     head = s[:s.index('%-----------SUMMARY-----------')]
     tail = s[s.index('%-----------EDUCATION-----------'):]
     edu, end = tail[:tail.rindex(r'\end{document}')].rstrip(), r'\end{document}' + '\n'
@@ -81,13 +139,13 @@ def resume(main, spec_path, outdir):
         body += blocks[name]
         if name == 'education' and k < len(order) - 1: body += [r'\vspace{-6pt}', '']
     tex = head + '\n'.join(body) + '\n' + end
-    if spec.get('public'):  # copy for a public link: no phone number
-        tex = re.sub(r'\n[ \t]*\+?[\d() \-]{8,}[ \t]*\$\|\$[ \t]*\n', '\n', tex, count=1)  # the phone line, any country
-    if r'\tgt{' in tex.split(r'\begin{document}')[1]:
-        sys.exit('STOP: spec uses \\tgt{} target numbers. Only measured numbers go on a resume.')
+    if spec.get('public'): tex = public_copy(tex)
+    check_tgt(tex)
     os.makedirs(outdir, exist_ok=True)
     tp = os.path.join(outdir, (spec.get('file_stem') or PREFIX + '_resume_%s' % safe(spec['company'])) + '.tex'); open(tp, 'w', encoding='utf-8').write(tex)
-    pdf, pages = pdflatex(tp, outdir)
+    read_back(spec, *pdflatex(tp, outdir))
+
+def read_back(spec, pdf, pages):
     print(pdf, 'pages:', pages)
     if pages != 1: sys.exit('STOP: resume is %d pages. Cut text until it is exactly 1 page.' % pages)
     # ATS read-back: what a parser extracts from the PDF
@@ -97,8 +155,10 @@ def resume(main, spec_path, outdir):
            [plain(e['company']) for e in spec['experience']] + [plain(e['title']) for e in spec['experience']]
     bad = [n for n in need if n.lower() not in flat]
     if bad: sys.exit('STOP: these did not survive text extraction (ATS would miss them): %s' % bad)
+    lost = [w for e in spec['experience'] for w in map(str.strip, plain(e.get('tech') or '').split(',')) if w and w.lower() not in flat]
+    if lost: print('WARN: tools named in "tech" but not on the page (put the true and useful ones in the skills section):', ', '.join(dict.fromkeys(lost)))
     for e in spec['experience']:
-        if not 3 <= len(e['bullets']) <= 6: print('WARN: %s has %d bullets (aim for 3 to 6)' % (e['company'], len(e['bullets'])))
+        if not 1 <= len(e['bullets']) <= 6: print('WARN: %s has %d bullets (aim for 3 to 5 in the main jobs, 1 to 2 in older ones)' % (e['company'], len(e['bullets'])))
     kws = spec.get('jd_keywords', [])
     if kws:
         miss = [k for k in kws if k.lower() not in flat]

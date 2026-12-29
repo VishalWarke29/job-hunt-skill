@@ -45,7 +45,7 @@ EXAMPLE = {
  "roles": ["Data Analyst", "Product Analyst"], "tracks": [], "level": "entry level to 3 years", "years_experience": 2,
  "location_preferences": "anywhere, remote or hybrid", "work_authorization": {}, "min_match": 75, "search_every_hours": 1,
  "education": [{"school": "Example University", "degree": "Bachelor of Science, Statistics", "dates": "Aug 2019 - May 2023", "coursework": "Statistics, Databases, Machine Learning"}],
- "experience": [{"title": "Data Analyst", "company": "Example Foods", "location": "Austin, TX", "dates": "Jun 2023 -- Present", "current": True, "tech": "SQL, Python, Tableau",
+ "experience": [{"title": "Data Analyst", "company": "Example Foods", "location": "Austin, TX", "dates": "Jun 2023 -- Present", "current": True, "about": "Grocery chain with 12 stores in Texas", "tech": "SQL, Python, Tableau",
                  "facts": ["Built weekly sales dashboards in Tableau used by 12 store managers.", "Wrote SQL checks that caught duplicate orders before month-end reports.", "Automated a manual Excel report in Python, saving about 6 hours a week."]}],
  "projects": [{"name": "Bike Share Demand Study", "status": "built", "stack": "Python, pandas, scikit-learn", "bullets": ["Built a demand forecast on two years of public bike trips.", "Compared three models on a held-out month and reported the error of each."]}],
  "skills_heading": "Technical Skills", "tech_label": "Tech",
@@ -66,15 +66,16 @@ def validate(a):
         if x.get('status') == 'built' and len(x.get('bullets') or []) != 2: e.append('project "%s": give exactly two bullets' % x.get('name'))
     if a.get('name') and not prefix(a['name']): e.append('the name has no Latin letters: ask for the spelling they use on applications')
     return e
+def shown(x):
+    """A profile link reads as its short address (linkedin.com/in/name); any other link by its name."""
+    u = re.sub(r'^https?://(www\.)?', '', x[1]).rstrip('/')
+    return u if re.match(r'(linkedin\.com/in|github\.com)/', u, re.I) and len(u) <= 38 else x[0]
 def layout(a, u, c):
     t = open(A('main.tex'), encoding='utf-8').read(); ct = u['contact_by_country'][c]
     li = [tex(ct['phone'])] if ct.get('phone') else []
-    li += [r'\href{mailto:%s}{\underline{%s}}' % (ct['email'], tex(ct['email']))] + [r'\href{%s}{\underline{%s}}' % (x[1].replace('%', r'\%').replace('#', r'\#'), tex(x[0])) for x in a.get('links', [])]
-    ed = ''
-    for x in a['education']:
-        ed += '  \\resumeSubheading\n    {%s}{\\textnormal{%s}}\n    {\\textnormal{%s}}{}\n' % (tex(x['school']), tex(x.get('dates', '')), tex(x.get('degree', '')))
-        if x.get('coursework'): ed += '    \\resumeItemListStart\n        \\resumeItem{\\textbf{Relevant Coursework} - %s}\n    \\resumeItemListEnd\n' % tex(x['coursework'])
-    for k, v in (('%%PAPER%%', u['paper']), ('%%NAME%%', tex(a['name'])), ('%%CONTACT%%', ' $|$\n'.join('    ' + x for x in li)), ('%%EDUCATION%%', ed.rstrip())): t = t.replace(k, v)
+    li += [r'\href{mailto:%s}{%s}' % (ct['email'], tex(ct['email']))] + [r'\cvlink{%s}{%s}' % (x[1].replace('%', r'\%').replace('#', r'\#'), tex(shown(x))) for x in a.get('links', [])]
+    ed = '\n'.join(r'\cvschool{%s}{%s}{%s}' % (tex(x['school']), tex(x.get('degree', '')), tex(x.get('dates', ''))) for x in a['education'])
+    for k, v in (('%%PAPER%%', u['paper']), ('%%NAME%%', tex(a['name'])), ('%%CONTACT%%', ' |\n'.join(li)), ('%%EDUCATION%%', ed.rstrip())): t = t.replace(k, v)
     return t
 def master(a):
     cur = a['experience'][0]
@@ -104,7 +105,8 @@ def make_user(a, C):
              contact_by_country={c: {**d, **ct.get(c, {})} for c in C}, hubs={c: {'slug': '', 'title': a['name'] + ' job hunt hub' + sfx(c), 'url': ''} for c in C},
              drive_folder_id='', drive_folder_url='', drive_context_folder='', drive_project_briefs_folder='', drive_resume_folders={}, drive_cover_folders={}, drive_jd_folders={}, drive_copies={}, public_resume_links={}, email_sheets={},
              boards_by_country={c: a.get('boards', {}).get(c) or B['boards_by_country'].get(c) or B['boards_by_country']['Other'] for c in C}, company_boards={c: B['company_boards'].get(c) or B['company_boards'].get('US' if c == G else c, []) for c in C}, company_boards_per_run=6,
-             saved_answers=a.get('saved_answers', []), skills_heading=a.get('skills_heading') or 'Skills', tech_label=a.get('tech_label') or 'Tools')
+             saved_answers=a.get('saved_answers', []), skills_heading=a.get('skills_heading') or 'Skills', tech_label=a.get('tech_label') or 'Tools',
+             company_about={x['company']: tex(x['about']) for x in a['experience'] if x.get('about')})
     return u
 def per_hub(u, c, a=None):
     x = json.loads(json.dumps(u)); x['country'] = c; x.update({k: v for k, v in u['contact_by_country'][c].items() if k in ('email', 'phone')})
@@ -260,12 +262,13 @@ def doctor():
     def say(ok, n, fix='', need=True):
         nonlocal bad; bad += (not ok and need); print(('OK       ' if ok else 'MISSING  ' if need else 'optional ') + n + ('' if ok else ': ' + fix))
     say(sys.version_info >= (3, 8), 'Python 3.8 or newer', 'install Python 3')
-    tl = shutil.which('pdflatex'); say(bool(tl), 'pdflatex', 'install TeX Live or MiKTeX; until then the .tex files can be compiled on overleaf.com')
+    xl = shutil.which('xelatex'); say(bool(xl), 'xelatex (resumes)', 'install TeX Live or MiKTeX; until then compile the .tex file on overleaf.com with the XeLaTeX compiler')
+    tl = shutil.which('pdflatex'); say(bool(tl), 'pdflatex (cover letters)', 'install TeX Live or MiKTeX; until then the .tex files can be compiled on overleaf.com')
     for t in ('pdfinfo', 'pdftotext'): say(bool(shutil.which(t)), t, 'install poppler (apt install poppler-utils, or brew install poppler)')
     try: import openpyxl; ok = True
     except Exception: ok = False
     say(ok, 'openpyxl (Excel tracker)', 'pip install openpyxl', False); say(bool(shutil.which('node')), 'node (Word project briefs)', 'install Node.js and: npm install docx', False)
-    if tl and shutil.which('pdfinfo') and shutil.which('pdftotext'):
+    if xl and shutil.which('pdfinfo') and shutil.which('pdftotext'):
         t = tempfile.mkdtemp(); wr(t + '/a.json', EXAMPLE); a = EXAMPLE; u = make_user(a, [G]); hub_files(a, u, G, t); d = t + '/General'
         r = subprocess.run([sys.executable, 'tools/jobhunt.py', 'resume', 'resume/main.tex', 'specs/Master.json', 'resumes'], cwd=d, capture_output=True, text=True)
         say(r.returncode == 0, 'test resume builds to exactly 1 page', (r.stdout + r.stderr)[-400:])
