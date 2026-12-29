@@ -42,6 +42,8 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
    - Results before tools, in words a recruiter outside the field understands: people, time, money, users. "Cut research time 40% with ..." beats "Built a multi-stage ...".
    - Space goes to the newest and best fitting jobs: 3 to 5 points there, 1 or 2 in older ones. Two projects.
    - Who used it and who was led belong in the first point of the main job, when the context has it.
+   - Every line must fit the others: a line that says the user led a team and a line that says they wrote nearly all the code do not belong on one resume.
+   - Tools that are only in the skills section are things the user must be able to talk about; list them for the user once.
    - No measured number = write the point without one and list the question for the user. Never put a guess or a placeholder on a resume.
 4. **Rework** until every Strong and Partial row is proven by a point or the summary, not only the skills line. A Missing row never goes on the resume.
 5. **Cover letter:** plain story, one true reason for this company, gaps stated plainly, no digits, about 250 to 320 words, written for this role only.
@@ -66,6 +68,7 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 4. Rework up to 10 hidden roles, nearest to the limit first; all of them again when the context gained a job, skill or project. Those that reach the limit come back by themselves.
 5. Bring up to 10 older kits up to date: no `resume_match`, level "posting lines (auto)" or "keywords", or a review older than the posting.
 6. Drive, if connected and folder ids are saved: upload each new or rebuilt resume, cover letter and posting to this hub's folders (up to 30). **Set `disableConversionToGoogleType` to true for PDF, Word and Markdown files**, and check the `mimeType` in the answer: without it Drive turns a PDF into a Google Doc and the layout is lost. If that happened, upload again and trash the Google Doc. Trash an older copy only when you rebuilt that file. Never change sharing.
+6b. **Drive limits, seen in use:** the Drive tools list only about 5 files a page and upload or trash one file a call, and one call carries at most about 7.5 MB. So a change to more than about 50 files is slow and costly: say how many files it is and ask first. Until then the hub holds the current resumes, and one zip per country can go to the resume folder (split it when it is larger than 7 MB). Tell the user which copies in Drive are older, and note it in the context.
 7. **More than one Google account:** a country can have its own account (`drive_copies` in `config/user.json`: `account`, `resumes`, `covers`). Then upload the same resume and cover letter to that account's folders too, with that account's Drive tools, so the resume is also in the account the mail leaves from. Check which account a Drive tool belongs to before writing. That account not connected to Drive = keep the main copy, write "copy to <account> waiting" in the run notes, and upload the missing ones on the next run. Never put a file in the wrong account and never share one to make up for it.
 
 ## Contact run

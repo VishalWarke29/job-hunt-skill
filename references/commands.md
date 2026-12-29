@@ -13,6 +13,9 @@
 | Check every open role at one company | `company <name>` | adding roles |
 | Full kit for one job | `apply <job or posting>` | |
 | Only the resume, or only the letter | `resume <job>`, `cover <job>` | |
+| My general resume | `resume general` | |
+| Compare resumes | `compare <file>` | |
+| A new look for all resumes | `layout <change>` | rebuilding the others after the sample |
 | One resume for all roles at a company | `resume for <company>` | putting it into the kits |
 | Keep a resume as it is | `lock <job or resume>`, `unlock ...` | |
 | Check the kits | `check`, `match`, `ats`, `verify` | |
@@ -48,6 +51,9 @@ Put a hub's country first when there is more than one: `/job-hunt india search`.
 - **search**: the runbook's "Search run", now.
 - **apply <job or pasted posting>**: full kit: the runbook's "Kit steps", people, notes. Say the deadline first, or that the posting gives none, then blocking conditions (sponsorship, citizenship, years, place). Save it as the runbook says ("Search run", Deadline).
 - **resume** / **cover** <job>: one half of the kit. `resume for <company>`: one resume for every fitting role there, for employers that keep a single resume per person: read all its open roles first, cover what most of them ask, 1 page; say which roles it does not suit.
+- **resume general**: the user's one general resume, PDF and `.tex`, sent in the chat with the phone number on it, for forms with an upload box. The shared link always opens the copy without a phone. Say that the `.tex` file needs the XeLaTeX compiler in Overleaf.
+- **compare <resume file or job>**: put two or more resumes side by side. Read each PDF and look at the page. Check whose resume it is first. Compare the target role, story, results, who used the work, length and layout; count how many skill words of the saved open jobs each one prints; name what the other one does better and what the user does better; then the changes worth making and the facts only the user can give. A word count is not a promise of interviews: say so. Another person's resume is for looking at only: never copy its sentences or facts, and save nothing about that person.
+- **layout** <what to change>: a new look for all resumes. Make one sample first and change nothing else. After a yes: update `resume/main.tex`, build the general resume, then rebuild every resume of a job not applied to, in every hub. Applied and locked resumes stay as they are. Rules for the rebuild: same facts; cut points when a page is too long, the ones that prove the least for that job first, never the text size; score every new PDF with `tools/ats_review.py` and compare it with the old one built from the same saved lines; read all PDFs back for leftovers; read the live hub again right before saving, so work done in between is kept.
 - **company** <name>: open the employer's own job site live and list every open role that could fit, with the match, what blocks it (citizenship, export rules, graduation date, years) and what was not read. Add a role to the hub only after a yes.
 - **lock** / **unlock** <job or resume>: `lock` puts "Approved by the user on <date>: do not change or rebuild <file>." at the start of `notes` on every job that uses the file (the kit check looks for "do not change or rebuild") and one line in the context. No task and no command changes, rebuilds or replaces it until `unlock` takes both out.
 - **match** [job | all]: role fit, resume match, true fit, what is held but not shown, true gaps.
