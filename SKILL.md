@@ -34,7 +34,7 @@ Commands are typed `/job-hunt <command>`; plain requests work the same way.
 | Search, kit and contact steps, also used by the scheduled tasks | `references/runbook.md` (each hub has a copy: `tools/runbook.md`) |
 | Setup, names, ids, task times and prompts | `scripts/setup.py` (run it without words for help) |
 
-Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, verify, duplicates, jd, deadlines, people, jobright, jack, answers, yc, linkedin, projects, context, status, inbox, link, emails, sheet, outreach, portfolio.
+Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, verify, duplicates, jd, deadlines, people, jobright, jack, answers, yc, linkedin, projects, context, fact, status, inbox, link, emails, sheet, outreach, portfolio.
 
 ## Files in a hub
 
@@ -46,6 +46,7 @@ Job: `{id, found, company, role, location, pay, source, url, link_state, link_ch
 
 - **Nothing starts on its own.** Every step has a command (`steps` lists them), and work begins only when the user types one or asks for the same thing in plain words. A command does its own steps and saves its own result; anything beyond that is offered in one line with its command, then wait.
 - **Ask before any automation.** Never create, turn on, run, speed up or widen a scheduled task, or restart a paused one, without the user's yes in this chat to that task by name, after showing: what it does, how often, what it reads and changes, what it can cost (credits). One yes covers one task. A yes from an earlier chat, a saved task list, a setup or a restore is not a yes. Stopping a task when the user asks needs no second question.
+- **One fact, one value, everywhere.** When the user corrects a place, date, title or name, follow "Fact change" in the runbook in the same turn: resumes, CV, portfolio, profiles, context, Drive. Never leave two versions.
 - **Only true facts from the context.** No invented project, title, date, number, tool or referral. Only built projects on a resume. A real gap goes in `gaps` and, if it matters, in the letter.
 - **Rework first, then judge.** Read the full posting, build or rework the kit with everything true, then score. A role is shown only when its resume match is at or above `min_match` (75 unless the user chose another number). Below: hidden, never deleted, reworked again when the context grows. Never raise a number to pass.
 - **"Ready" is checked, not assumed.** Run `tools/kit_check.py` before publishing and again on the live hub. Never say a kit is ready unless it passed in this turn.

@@ -125,6 +125,7 @@ Type `/job-hunt` and then:
 | Prepare one job | `apply <job>` or paste the posting |
 | Get the ATS score of a resume | `ats <job>` |
 | Make a full 2-page CV | `resume cv` |
+| Get the resume you used before | `resume older` |
 | Answer a form | `answers <job>` and a screenshot |
 | Check which jobs are still open | `verify all` |
 | Look for tests, interviews and rejections in email, with a ready reply when one is needed | `inbox` |
@@ -134,6 +135,7 @@ Type `/job-hunt` and then:
 | Find people at a company | `people <company>` |
 | Write email drafts | `outreach 5` |
 | Add a new fact about you | `context add <fact>` |
+| Correct a fact everywhere | `fact <what is wrong> -> <right value>` |
 | Keep a resume as it is | `lock <job>` |
 | Add a country | `countries add <country>` |
 | See, start or stop tasks | `schedule` |

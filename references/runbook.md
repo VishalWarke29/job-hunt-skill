@@ -116,15 +116,29 @@ Goal: the user never misses an interview, an online assessment, a take-home task
 
 The one-page general resume is the main file. The 2-page CV (`resume cv` in the commands) is an extra: when a fact changes, rebuild both. An old general resume goes to the trash when no sent application or email links to it (search the jobs, the outreach queue and the sent mail for its id); one that is linked stays shared.
 
+**Keep the source of the version before.** When the general resume gets a new layout or new wording, first save the `.tex` it replaces in a private Drive folder "Older resume versions" and compile it once. This folder is never emptied. A small fact correction needs no new older version.
+
 One general resume per contact set, always current. Do this in the same turn whenever a job, title, date, project or skill in the context changes, and whenever the user says "update my resume".
 
 1. Edit `specs/General.json` (or `specs/Master.json` when there is no General), build it, 1 page, no phone, look at the page once.
 2. Upload it to the Drive folder where the last one lives, as a new file, and share **only that file** with anyone who has the link (the user agreed to this for the general resume). A Drive connector cannot replace the inside of a file, so the link changes. A country with its own account in `drive_copies` gets a private copy there as well.
-3. Save the new link in `config/user.json` (`public_resume_links`), `profiles/profiles.json` (`resume_link`), the context file, every message not sent yet, and the portfolio (`data/site.ts`, `resume`). Search all of them for the old file id: nothing may still point to it. Leave the old file shared, because applications already sent point to it.
+3. Save the new link in `config/user.json` (`public_resume_links`), `profiles/profiles.json` (`resume_link`), the context file, every message not sent yet, and the portfolio (`data/site.ts`, `resume`). Search all of them for the old file id: nothing may still point to it. Then the old file goes to the trash, unless something already sent links to it (see the top of this section).
 4. The portfolio's `/resume` page always forwards to the newest link. Use that address in new messages once the portfolio is live.
 5. A scheduled run does steps 1 to 3 for the hub and writes "portfolio needs the new resume link" in its notes; pushing the portfolio waits for the user.
 
 **Files go to Drive, not to the user's computer**, unless they ask for a folder there.
+
+## Fact change
+
+When the user corrects a fact about themselves (place, date, title, employer name, degree):
+
+1. **Ask only what is unclear.** Two jobs at one employer: say which one you will change. Tell the user when the new value makes two jobs overlap or disagrees with another line.
+2. **List where it stands** before changing anything: `data/specs.json`, `specs/*.json`, `profiles/`, `config/user.json`, the context, notes of open jobs, unsent emails, the general resume, the CV, the portfolio, connected profiles. Search for the old value and its other spellings.
+3. **Rebuild every resume of a job not applied to**, in every hub. Resumes already sent and locked ones stay. Compare each new PDF with the old one: only the corrected fact may differ, still 1 page.
+4. **Read the live hub again right before saving.** Scheduled runs save in between; on a new version, take their data and apply the change again.
+5. General resume, CV, links, portfolio: "General resume" above. Context: the locked facts, old lists that call the right value wrong, open questions now answered, one change log line. Drive copies too.
+6. **Check after saving:** compare the live files with yours, then search all unsent resumes once more for the old value.
+7. **Name what still shows the old value**, always: sent resumes, locked resumes (ask before touching them, and say if the same employer already has the old version), Drive copies, and pages only the user can edit, such as LinkedIn.
 
 ## Outreach run
 
