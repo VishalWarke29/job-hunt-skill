@@ -114,6 +114,8 @@ Goal: the user never misses an interview, an online assessment, a take-home task
 
 ## General resume
 
+The one-page general resume is the main file. The 2-page CV (`resume cv` in the commands) is an extra: when a fact changes, rebuild both. An old general resume goes to the trash when no sent application or email links to it (search the jobs, the outreach queue and the sent mail for its id); one that is linked stays shared.
+
 One general resume per contact set, always current. Do this in the same turn whenever a job, title, date, project or skill in the context changes, and whenever the user says "update my resume".
 
 1. Edit `specs/General.json` (or `specs/Master.json` when there is no General), build it, 1 page, no phone, look at the page once.

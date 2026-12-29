@@ -124,6 +124,7 @@ Type `/job-hunt` and then:
 | See all jobs at one company | `company <name>` |
 | Prepare one job | `apply <job>` or paste the posting |
 | Get the ATS score of a resume | `ats <job>` |
+| Make a full 2-page CV | `resume cv` |
 | Answer a form | `answers <job>` and a screenshot |
 | Check which jobs are still open | `verify all` |
 | Look for tests, interviews and rejections in email, with a ready reply when one is needed | `inbox` |
