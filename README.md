@@ -132,6 +132,7 @@ Type `/job-hunt` and then:
 | Answer a form | `answers <job>` and a screenshot |
 | Get a short text about yourself | `about`, or `about <job>` |
 | Ask someone for a referral | `about referral <job>` |
+| Get a message for a job, with its link and ID on top | `about message <job>` |
 | Correct that text and keep your style | `about fix <what is wrong>` |
 | Check which jobs are still open | `verify all` |
 | Look for tests, interviews and rejections in email, with a ready reply when one is needed | `inbox` |
