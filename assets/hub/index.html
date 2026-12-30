@@ -184,6 +184,7 @@ table.log td,table.log th{border:1px solid var(--line);padding:6px 9px;text-alig
   <div class="bar" id="filters"></div>
   <div class="row" style="margin-bottom:8px"><b id="j-count" role="status"></b><button class="btn" type="button" id="f-clear" hidden>Clear filters</button></div>
   <p class="jm">Only roles with a resume match of <span id="h-min">75</span>% or more are shown, plus every role you applied to.</p>
+  <div class="row" id="visa-row" hidden style="margin-bottom:8px"><span class="jm" id="visa-t"></span><button class="btn" type="button" id="visa-b"></button></div>
   <div id="jobs"><p id="empty">Loading roles…</p></div>
 </section>
 </div>
@@ -342,9 +343,18 @@ function link(href,text,cls){const u=safeUrl(href);if(!u)return el('span','jm',t
 function pillFor(st){return el('span','pill '+(['Kit ready','Applied','Interviewing','Offer'].includes(st)?'good':['Rejected','Skipped','Closed'].includes(st)?'warn':''),st)}
 
 // Roles under 75% resume match are not shown until he has applied to them
-const isHidden=j=>!!j.hidden&&['New','Kit ready'].includes(statusOf(j));
+// With visa_only in jobs.json, only roles whose employer sponsors work visas are shown (j.visa.level "yes" or "company")
+let visaAll=false;
+const visaShown=j=>!DATA.visa_only||visaAll||['yes','company'].includes((j.visa||{}).level);
+const lowHidden=j=>!!j.hidden&&['New','Kit ready'].includes(statusOf(j));
+const isHidden=j=>lowHidden(j)||(['New','Kit ready'].includes(statusOf(j))&&!visaShown(j));
 const shownJobs=()=>DATA.jobs.filter(j=>!isHidden(j));
 
+function drawVisa(){const on=!!DATA.visa_only;$('visa-row').hidden=!on;if(!on)return;
+  const n=DATA.jobs.filter(j=>!lowHidden(j)&&['New','Kit ready'].includes(statusOf(j))&&!['yes','company'].includes((j.visa||{}).level)).length;
+  $('visa-t').textContent=visaAll?'Showing all roles, also those that do not say they sponsor a visa.':'Only roles where the employer sponsors work visas.';
+  $('visa-b').textContent=visaAll?'Show only sponsoring roles':'Show the other '+n+' roles too'}
+$('visa-b').addEventListener('click',()=>{visaAll=!visaAll;render()});
 function drawStats(){const all=shownJobs();
   $('s-todo').textContent=all.filter(j=>statusOf(j)==='Kit ready').length;
   $('s-applied').textContent=all.filter(j=>statusOf(j)==='Applied').length;
@@ -465,7 +475,7 @@ function render(){renderNext();renderExtra();
   const f0=document.activeElement;
   if(f0&&f0.closest&&f0.closest('#jobs')&&/TEXTAREA|INPUT/.test(f0.tagName)&&f0.type!=='checkbox'){pending=true;return}
   pending=false;
-  const all=shownJobs();
+  const all=shownJobs();drawVisa();
   drawStats();
   const groups=[['Open',isOpen],['To apply',j=>['New','Kit ready'].includes(statusOf(j))],['Applied',j=>statusOf(j)==='Applied'],['Interviewing',j=>['Interviewing','Offer'].includes(statusOf(j))],['Follow up',needsFollow],['Closed',j=>!isOpen(j)],['All',()=>true]];
   const q=$('q').value.trim().toLowerCase(),sort=$('sort').value,hit=j=>!q||(j.company+' '+j.role+' '+(j.location||'')+' '+(j.source||'')).toLowerCase().includes(q);
@@ -485,12 +495,14 @@ function render(){renderNext();renderExtra();
     const s=el('summary');
     const RM=j.resume_match&&typeof j.resume_match==='object'?j.resume_match:null;const sc=el('div','score',String(RM?RM.resume_match:(j.match??'')));sc.append(el('small',null,RM?'resume match':'role fit'));if(j.ats_review)sc.append(el('small',null,'ATS '+j.ats_review.score));if(RM)sc.append(el('small',null,'role fit '+(j.match??'')));
     const mid=el('div');mid.append(el('div','jt',j.company+' · '+j.role),el('div','jm',[j.location,j.pay,j.source,'found '+(j.found||'')].filter(Boolean).join(' · ')));
-    const pills=el('div','pills'),dp=duePill(j);if(dp)pills.append(dp);pills.append(pillFor(st));if(RM&&RM.blocked&&RM.blocked.length)pills.append(el('span','pill warn','Check first'));
+    const pills=el('div','pills'),dp=duePill(j);if(dp)pills.append(dp);pills.append(pillFor(st));if(DATA.visa_only&&j.visa){const V={yes:['good','Sponsors visas'],company:['','Company sponsors, ask for this role'],no:['warn','No visa sponsorship'],unknown:['warn','Visa not stated']}[j.visa.level];if(V){const p=el('span','pill '+V[0],V[1]);p.title=j.visa.note||'';pills.append(p)}}
+    if(RM&&RM.blocked&&RM.blocked.length)pills.append(el('span','pill warn','Check first'));
     if(needsFollow(j))pills.append(el('span','pill warn','Follow up, '+days(ao)+' days'));
     else if(st==='Applied'&&ao)pills.append(el('span','pill','applied '+ao));
     s.append(sc,mid,pills);
     const b=el('div','body');let filled=false;const fill=()=>{if(filled)return;filled=true;
 
+    if(DATA.visa_only&&j.visa&&j.visa.note)b.append(el('p','txt','Visa: '+j.visa.note+(j.visa.checked?' (checked '+j.visa.checked+')':'')));
     const act=el('div','act');
     if(j.link_state!=='404'){const apply=link(j.url,'Apply now ↗','btn primary');act.append(apply)}else act.append(el('span','pill warn','Posting gone'));
     if(!['Applied','Interviewing','Offer'].includes(st)){const m=el('button','btn','Mark as applied');m.type='button';m.disabled=!canEdit;m.addEventListener('click',()=>save(j,{status:'Applied',applied_on:today()}));act.append(m)}
@@ -683,7 +695,7 @@ async function makeBackup(){
     const track=JSON.parse(JSON.stringify(TRACK)),J=await(await fetch('data/jobs.json')).json(),want=new Map(BK.map(p=>[p,BKNEED.includes(p)]));
     const names=Object.values(USER.resume_file_names||{}).filter(x=>typeof x==='string'&&x.endsWith('.pdf')).concat((USER.file_prefix||'')+'_Resume.pdf',(USER.file_prefix||'')+'_resume_Data_Analyst.pdf');
     names.forEach(n=>want.set('resumes/'+n.split('/').pop(),false));
-    (J.jobs||[]).forEach(j=>{const must=!isHidden(j)&&!['Closed'].includes(statusOf(j))&&!(j.kit_check&&j.kit_check.where==='drive');
+    (J.jobs||[]).forEach(j=>{const must=!lowHidden(j)&&!['Closed'].includes(statusOf(j))&&!(j.kit_check&&j.kit_check.where==='drive');
       [['resumes/',j.resume_file],['cover_letters/',j.cover_file]].forEach(([d,f])=>{if(f){const p=d+String(f).split('/').pop();want.set(p,want.get(p)||must)}})});
     const todo=[...want.keys()],got=[],lost=[];let done=0;
     const work=async()=>{while(todo.length){const p=todo.shift();let r=null;for(let i=0;i<3&&!r;i++){try{const x=await fetch(p);if(x.ok)r=new Uint8Array(await x.arrayBuffer());else if(x.status===404||x.status===403)break}catch(e){}if(!r)await new Promise(s=>setTimeout(s,400*(i+1)))}
