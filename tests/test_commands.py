@@ -18,5 +18,5 @@ def test_every_command_is_explained():
 def test_about_is_everywhere():
     for name in ("SKILL.md", "README.md", "references/commands.md"):
         assert "about" in read(name), name
-    assert "`about fix" in read("README.md")
+    assert "`about fix" in read("README.md") and "`about referral" in read("README.md")
     assert "/job-hunt about" in read("assets/hub/index.html")
