@@ -514,7 +514,7 @@ function render(){renderNext();renderExtra();
     if(toApply(j)||j.deadline||j.deadline_note){const n=dueIn(j),dd=el('div');dd.append(el('h3',null,'Deadline'));const p=el('p',null,n!=null?dayName(j.deadline)+' ('+(toApply(j)?leftText(n):'you applied')+')'+(j.deadline_note?'. '+j.deadline_note:''):j.deadline_note||(j.deadline_checked?'No deadline in the posting (checked '+j.deadline_checked+').':'No deadline found in the saved posting. Look on the job page before you wait.'));p.style.margin=0;dd.append(p);b.append(dd)}
     const files=el('div','row');
     const RF=String(j.resume_file||'').split('/').pop(),CF=String(j.cover_file||'').split('/').pop(),KC=j.kit_check||null;
-    if(KC&&KC.where==='drive'){files.append(el('span','jm','You applied with this kit. The files are kept in Google Drive.'),link(driveResumes(),'Open the Drive folder ↗','btn'),el('span','jm mono',RF))}
+    if(KC&&KC.where==='drive'){files.append(el('span','jm',(['Applied','Interviewing','Offer'].includes(statusOf(j))?'You applied with this kit. ':'')+'The files are kept in Google Drive.'),link(driveResumes(),'Open the Drive folder ↗','btn'),el('span','jm mono',RF))}
     else
     if(j.resume_file||j.cover_file){
       if(j.resume_file){const r=el('button','btn','Download resume');r.type='button';r.hidden=!dl;r.dataset.dl='1';r.addEventListener('click',()=>saveFile('resumes/'+RF,RF,r));files.append(r)}

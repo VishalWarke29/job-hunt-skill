@@ -54,7 +54,8 @@ def main(a):
         if not r: P.append('no kit yet'); nokit += 1
         else:
             here = f'resumes/{r}' in paths and f'cover_letters/{c}' in paths
-            if not here and st in ('Applied', 'Interviewing', 'Offer'):
+            unsponsored = D.get('visa_only') and (j.get('visa') or {}).get('level') not in ('yes', 'company')   # hidden by the visa rule
+            if (unsponsored and f'resumes/{r}' not in paths) or (not here and st in ('Applied', 'Interviewing', 'Offer')):
                 moved += 1
                 if write: j['kit_check'] = dict(ok=True, problems=[], where='drive', checked=today)
                 continue
@@ -93,7 +94,7 @@ def main(a):
         if P: bad.append((j.get('company'), j.get('role'), P))
         else: good += 1
     if write: json.dump(D, open(os.path.join(root, 'data/jobs.json'), 'w'), ensure_ascii=False)
-    print(f'Kit check: {good} ready, {len(bad)} need repair ({nokit} with no kit), {moved} applied with files kept in Drive, {low} hidden (resume match under {MIN_MATCH}% or not scored)')
+    print(f'Kit check: {good} ready, {len(bad)} need repair ({nokit} with no kit), {moved} with files kept in Drive, {low} hidden (resume match under {MIN_MATCH}% or not scored)')
     for c, r, P in bad: print(f'  REPAIR {c} | {r}: ' + '; '.join(P))
     return 1 if bad else 0
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))
