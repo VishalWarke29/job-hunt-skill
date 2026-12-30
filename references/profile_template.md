@@ -80,6 +80,12 @@ Education
 
 Answer bank (approved answers go here): none yet.
 
+How the user writes (about five short samples of the user's own text, never an old draft): none yet.
+
+Project fact sheets (one per main project: what was going wrong; what was chosen, what was turned down and why; the user's own part and how it ran): none yet.
+
+Edits the user made (before, after, why; newest first): none yet.
+
 ## 8. Open questions for the user
 
 - Every NOT SET above.

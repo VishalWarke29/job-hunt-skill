@@ -11,7 +11,7 @@ A job search helper that runs as a skill in your assistant app. Give it your res
 - **Reads the live job lists of hundreds of companies in one go** (Ashby, Greenhouse, Lever, SmartRecruiters), when you allow those four sites in your settings.
 - **Shows deadlines** from the job posting, and which jobs close soon.
 - **Makes a kit for each job:** a one-page resume, a one-page letter and notes.
-- **Writes answers** for application forms. Send a screenshot of the question.
+- **Writes answers** for application forms, in your own voice: from your own words and real decisions. Send a screenshot of the question.
 - **Writes a short text about you** that sounds natural, and remembers how you like it.
 - **Finds people to contact** (founder, team lead, recruiter) and their work email.
 - **Watches your email** for tests, interviews and offers, if you turn that on.
@@ -130,6 +130,7 @@ Type `/job-hunt` and then:
 | Make a full 2-page CV | `resume cv` |
 | Get the resume you used before | `resume older` |
 | Answer a form | `answers <job>` and a screenshot |
+| Make answers sound like you | `voice` and `answers fix <job>` |
 | Get a short text about yourself | `about`, or `about <job>` |
 | Ask someone for a referral | `about referral <job>` |
 | Get a message for a job, with its link and ID on top | `about message <job>` |
