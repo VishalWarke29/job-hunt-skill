@@ -20,6 +20,12 @@ Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings
 
 1. Read section 2 of the context (roles, level, places, work authorization) and `boards_by_country`, `company_boards` in `config/user.json`. For a general hub search every place the preferences allow.
 2. Search each board, several searches per turn, with different role words. Also open the next `company_boards_per_run` company career sites from the list, in rotation; write in the run notes where you stopped.
+2a. **Companies checked in every run:** the names in `company_boards_hourly` for this hub's country (links in `company_boards`). Skip this step when the key is not there. Do it before the rotation of step 2.
+   - Look at each company once per run, with one call: Ashby `https://api.ashbyhq.com/posting-api/job-board/<name>`, Greenhouse `https://boards-api.greenhouse.io/v1/boards/<name>/jobs`, Lever `https://api.lever.co/v0/postings/<name>?mode=json`, SmartRecruiters `https://api.smartrecruiters.com/v1/companies/<name>/postings`, YC the company's jobs page. Career sites that need a live browser (Workday, Google, Apple, Microsoft and similar): use the live browser when there is one, else one web search that covers up to 3 companies.
+   - Only look for new titles that fit; a role found here goes through steps 3 to 8 like any other.
+   - The fetch tool can give a stored copy: read its date. Older than 2 days = it proves nothing about new or open jobs. Write "old copy: company, date" in the run notes instead of saying it was checked.
+   - An empty link: find the official careers page with one search, then save it in `company_boards`. Never guess it.
+   - Keep the whole run under 90 web calls. Not finished = write where you stopped, and start there next time. Say in the notes: "Every-run companies: X of Y checked, Z old copies".
 2b. **Jack & Jill**, only when `sources.jack_jill` in `config/user.json` is "emails" (the user said yes to reading its mails in the scheduled searches):
    - Search the user's Gmail for `from:jack@jackandjill.ai newer_than:3d` and open only mails whose id is not in `sources.jack_read`. None new = go on. Read only: never answer, label, archive or mark a mail, and read no other mail.
    - Take company, role and place of each role. Keep the ones for this hub's countries; the other hubs take the rest. Skip duplicates (step 3).
