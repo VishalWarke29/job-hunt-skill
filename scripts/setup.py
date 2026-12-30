@@ -130,7 +130,7 @@ def hub_files(a, u, c, root):
 def page(d, title): wr(d + '/index.html', open(A('hub', 'index.html'), encoding='utf-8').read().replace('<title>Job hunt hub</title>', '<title>%s</title>' % title.replace('&', '&amp;').replace('<', '&lt;'), 1))
 def tools(d):
     os.makedirs(d + '/tools', exist_ok=True)
-    for f in ('jobhunt.py', 'kit_check.py', 'ats_review.py', 'resume_match.py', 'posting_lines.py', 'vocab.py', 'outreach.py', 'project_brief.js'): shutil.copy(os.path.join(HERE, f), d + '/tools/' + f)
+    for f in ('jobhunt.py', 'kit_check.py', 'ats_review.py', 'resume_match.py', 'posting_lines.py', 'vocab.py', 'outreach.py', 'project_brief.js', 'company_feeds.py'): shutil.copy(os.path.join(HERE, f), d + '/tools/' + f)
     shutil.copy(os.path.join(SKILL, 'references', 'runbook.md'), d + '/tools/runbook.md')
 def hubs(root):
     H = {}

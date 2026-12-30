@@ -8,6 +8,7 @@ A job search helper that runs as a skill in your assistant app. Give it your res
 ## What it does
 
 - **Finds jobs** on job boards and company sites, and scores how well each one fits you.
+- **Reads the live job lists of hundreds of companies in one go** (Ashby, Greenhouse, Lever, SmartRecruiters), when you allow those four sites in your settings.
 - **Shows deadlines** from the job posting, and which jobs close soon.
 - **Makes a kit for each job:** a one-page resume, a one-page letter and notes.
 - **Writes answers** for application forms. Send a screenshot of the question.
