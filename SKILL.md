@@ -1,6 +1,6 @@
 ---
 name: job-hunt
-description: A job search system that anyone can set up from their own resume, for any country. Use for job-hunt setup, connect, steps, backup, move, restore, inbox, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, jack, people, emails, answers, context, countries, schedule, status, yc, linkedin, projects, sheet, outreach or portfolio; when the user wants a job search started or automated, pastes a job description or application form questions and wants a tailored resume, cover letter or written answers, asks for contacts at a company, asks if there are interviews or assessments in their email, or updates their experience. Finds the user's own hub page in their account, or sets one up if there is none.
+description: A job search system that anyone can set up from their own resume, for any country. Use for job-hunt setup, connect, steps, backup, move, restore, inbox, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, jack, people, emails, answers, about, context, countries, schedule, status, yc, linkedin, projects, sheet, outreach or portfolio; when the user wants a job search started or automated, pastes a job description or application form questions and wants a tailored resume, cover letter, written answers or a short text about themselves, asks for contacts at a company, asks if there are interviews or assessments in their email, or updates their experience. Finds the user's own hub page in their account, or sets one up if there is none.
 ---
 
 # Job hunt
@@ -34,7 +34,7 @@ Commands are typed `/job-hunt <command>`; plain requests work the same way.
 | Search, kit and contact steps, also used by the scheduled tasks | `references/runbook.md` (each hub has a copy: `tools/runbook.md`) |
 | Setup, names, ids, task times and prompts | `scripts/setup.py` (run it without words for help) |
 
-Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, verify, duplicates, jd, deadlines, people, jobright, jack, answers, yc, linkedin, projects, context, fact, status, inbox, link, emails, sheet, outreach, portfolio.
+Commands: steps, setup, connect, countries, backup, move, restore, schedule, boards, drive, search, company, apply, resume, cover, lock, match, ats, compare, layout, check, verify, duplicates, jd, deadlines, people, jobright, jack, answers, about, yc, linkedin, projects, context, fact, status, inbox, link, emails, sheet, outreach, portfolio.
 
 ## Files in a hub
 

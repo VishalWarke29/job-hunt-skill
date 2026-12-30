@@ -11,6 +11,7 @@ A job search helper that runs as a skill in your assistant app. Give it your res
 - **Shows deadlines** from the job posting, and which jobs close soon.
 - **Makes a kit for each job:** a one-page resume, a one-page letter and notes.
 - **Writes answers** for application forms. Send a screenshot of the question.
+- **Writes a short text about you** that sounds natural, and remembers how you like it.
 - **Finds people to contact** (founder, team lead, recruiter) and their work email.
 - **Watches your email** for tests, interviews and offers, if you turn that on.
 - **Takes closed jobs off your list**, if you turn that on.
@@ -124,9 +125,12 @@ Type `/job-hunt` and then:
 | See all jobs at one company | `company <name>` |
 | Prepare one job | `apply <job>` or paste the posting |
 | Get the ATS score of a resume | `ats <job>` |
+| Get one resume for every role at a company | `resume for <company>` |
 | Make a full 2-page CV | `resume cv` |
 | Get the resume you used before | `resume older` |
 | Answer a form | `answers <job>` and a screenshot |
+| Get a short text about yourself | `about`, or `about <job>` |
+| Correct that text and keep your style | `about fix <what is wrong>` |
 | Check which jobs are still open | `verify all` |
 | Look for tests, interviews and rejections in email, with a ready reply when one is needed | `inbox` |
 | See what waits on you | `status` |
