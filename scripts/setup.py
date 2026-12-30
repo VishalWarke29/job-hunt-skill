@@ -72,10 +72,11 @@ def shown(x):
     return u if re.match(r'(linkedin\.com/in|github\.com)/', u, re.I) and len(u) <= 38 else x[0]
 def layout(a, u, c):
     t = open(A('main.tex'), encoding='utf-8').read(); ct = u['contact_by_country'][c]
-    li = [tex(ct['phone'])] if ct.get('phone') else []
-    li += [r'\href{mailto:%s}{%s}' % (ct['email'], tex(ct['email']))] + [r'\cvlink{%s}{%s}' % (x[1].replace('%', r'\%').replace('#', r'\#'), tex(shown(x))) for x in a.get('links', [])]
+    sp = lambda x: tex(x).replace(' ', r'\cvsp ')   # real space characters in the header (see main.tex)
+    li = [sp(ct['phone'])] if ct.get('phone') else []
+    li += [r'\href{mailto:%s}{%s}' % (ct['email'], tex(ct['email']))] + [r'\cvlink{%s}{%s}' % (x[1].replace('%', r'\%').replace('#', r'\#'), sp(shown(x))) for x in a.get('links', [])]
     ed = '\n'.join(r'\cvschool{%s}{%s}{%s}' % (tex(x['school']), tex(x.get('degree', '')), tex(x.get('dates', ''))) for x in a['education'])
-    for k, v in (('%%PAPER%%', u['paper']), ('%%NAME%%', tex(a['name'])), ('%%CONTACT%%', ' |\n'.join(li)), ('%%EDUCATION%%', ed.rstrip())): t = t.replace(k, v)
+    for k, v in (('%%PAPER%%', u['paper']), ('%%NAME%%', sp(a['name'])), ('%%CONTACT%%', '\\cvsp|\\cvsp%\n'.join(li)), ('%%EDUCATION%%', ed.rstrip())): t = t.replace(k, v)
     return t
 def master(a):
     cur = a['experience'][0]

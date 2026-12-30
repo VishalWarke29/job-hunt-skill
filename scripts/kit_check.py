@@ -76,6 +76,10 @@ def main(a):
                         n = re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', f], capture_output=True, text=True).stdout)
                         if not n or n.group(1) != '1': P.append('resume is not exactly 1 page')
                         x = subprocess.run(['pdftotext', f, '-'], capture_output=True, text=True).stdout
+                        try:
+                            import pypdf; seen = len(' '.join(p.extract_text() or '' for p in pypdf.PdfReader(f).pages).split())
+                            if seen < 0.97 * len(x.split()): P.append('words stick together in some text readers: rebuild the resume with the current resume/main.tex')
+                        except ImportError: pass   # pip install pypdf
                         for e in s['experience']:
                             if re.sub(r'\\([&%#_$])', r'\1', e['company'].split(' (')[0]) not in x: P.append('resume PDF is older than its spec (%s not in it)' % e['company'])
                 for n in stale(str(j.get('yc_note') or '')): P.append('YC message says he has not used %s' % n)

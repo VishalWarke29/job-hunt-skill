@@ -76,10 +76,12 @@ def clean_body(s, spec):
     order = [x for x in (spec.get('section_order') or default) if x in blocks]; order += [x for x in default if x not in order]
     body = ['%-----------SUMMARY-----------', r'\section{Summary}', nobold(spec['summary']), '']
     for n in order: body += blocks[n]
-    return head + '\n'.join(body) + '\n' + end
+    body = re.sub(r'(?<!-)--(?!-)', '–', '\n'.join(body))   # a real dash: the typed -- would lose the space after it
+    if hl: head = head.replace(hl, hl.replace(' ', r'\cvsp ')) if r'\newcommand{\cvsp}' in head else head
+    return head + body + '\n' + end
 
 def public_copy(tex):   # copy for a public link: no phone number
-    return re.sub(r'\n[ \t]*\+?[\d() \-]{8,}[ \t]*(\$\|\$|\|)[ \t]*\n', '\n', tex, count=1)  # the phone line, any country
+    return re.sub(r'\n[ \t]*\+?(?:[\d() \-]|\\cvsp\b){8,}[ \t]*(\$\|\$|\|)(?:\\cvsp)?%?[ \t]*\n', '\n', tex, count=1)  # the phone line, any country
 
 def check_tgt(tex):
     if r'\tgt{' in tex.split(r'\begin{document}')[1]:
@@ -100,6 +102,7 @@ def clean_resume(s, spec, outdir):
 def resume(main, spec_path, outdir):
     s = open(main, encoding='utf-8').read(); spec = json.load(open(spec_path, encoding='utf-8'))
     if r'\cvjob' in s:   # the clean layout; the code under it is for a hub that still has the older template
+        if 'interwordspaceshaping=2' not in s: print('WARN: resume/main.tex is older than the skill: words can stick together in some text readers. Copy the lines with \\cvsp and \\cvspaces from assets/main.tex.')
         return read_back(spec, *clean_resume(s, spec, outdir))
     head = s[:s.index('%-----------SUMMARY-----------')]
     tail = s[s.index('%-----------EDUCATION-----------'):]
@@ -145,6 +148,13 @@ def resume(main, spec_path, outdir):
     tp = os.path.join(outdir, (spec.get('file_stem') or PREFIX + '_resume_%s' % safe(spec['company'])) + '.tex'); open(tp, 'w', encoding='utf-8').write(tex)
     read_back(spec, *pdflatex(tp, outdir))
 
+def stuck_words(pdf):
+    """Some text readers find words only when the PDF holds real space characters. Returns (words seen, words there), or None without pypdf."""
+    try: import pypdf
+    except ImportError: return None
+    there = len(subprocess.run(['pdftotext', pdf, '-'], capture_output=True, text=True).stdout.split())
+    return len(' '.join(p.extract_text() or '' for p in pypdf.PdfReader(pdf).pages).split()), there
+
 def read_back(spec, pdf, pages):
     print(pdf, 'pages:', pages)
     if pages != 1: sys.exit('STOP: resume is %d pages. Cut text until it is exactly 1 page.' % pages)
@@ -155,6 +165,9 @@ def read_back(spec, pdf, pages):
            [plain(e['company']) for e in spec['experience']] + [plain(e['title']) for e in spec['experience']]
     bad = [n for n in need if n.lower() not in flat]
     if bad: sys.exit('STOP: these did not survive text extraction (ATS would miss them): %s' % bad)
+    w = stuck_words(pdf)
+    if w is None: print('WARN: words were not checked with a second text reader. Run: pip install pypdf')
+    elif w[0] < 0.97 * w[1]: sys.exit('STOP: words stick together in some text readers (%d of %d seen). resume/main.tex must have \\cvsp and \\cvspaces from the skill template.' % w)
     lost = [w for e in spec['experience'] for w in map(str.strip, plain(e.get('tech') or '').split(',')) if w and w.lower() not in flat]
     if lost: print('WARN: tools named in "tech" but not on the page (put the true and useful ones in the skills section):', ', '.join(dict.fromkeys(lost)))
     for e in spec['experience']:

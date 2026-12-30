@@ -56,8 +56,23 @@ import sys, json; sys.argv = ['jobhunt.py']; sys.path.insert(0, 'tools'); import
 main = open('resume/main.tex', encoding='utf-8').read(); spec = json.load(open('specs/Master.json', encoding='utf-8'))
 spec['headline'] = 'Data Analyst | SQL'; spec['experience'][0]['bullets'][0] = r'Cut time \\\\textbf{40\\\\%} for \\\\textbf{12} stores.'
 t = J.clean_body(main, spec); p = J.public_copy(t)
-assert 'Grocery chain' in t and 'Data Analyst | SQL' in t and r'Cut time 40\\\\% for 12 stores.' in t and '%%' not in t
+assert 'Grocery chain' in t and 'Data Analyst | SQL' in t.replace(chr(92) + 'cvsp ', ' ') and r'Cut time 40\\\\% for 12 stores.' in t and '%%' not in t
 assert '555' in t and '555' not in p and 'alex@example.com' in p
 """
     r = subprocess.run([sys.executable, "-c", code.replace("\\\\\\\\", "\\\\").replace("\\\\", "\\")], cwd=hub, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_words_do_not_stick_together(tmp_path):
+    """A second text reader must see the same words as the first one (real space characters in the PDF)."""
+    import pytest, shutil
+    pytest.importorskip("pypdf")
+    if not shutil.which("xelatex"):
+        pytest.skip("needs xelatex")
+    hub = next(p for p in make(tmp_path).iterdir() if p.is_dir())
+    r = subprocess.run([sys.executable, "tools/jobhunt.py", "resume", "resume/main.tex", "specs/Master.json", "out"], cwd=hub, capture_output=True, text=True)
+    assert r.returncode == 0 and "stick together" not in r.stdout, r.stdout + r.stderr
+    t = (hub / "resume/main.tex").read_text(encoding="utf-8")   # without the setting the builder must say so
+    (hub / "bad.tex").write_text(t.replace("\\XeTeXinterwordspaceshaping=2", ""), encoding="utf-8")
+    r = subprocess.run([sys.executable, "tools/jobhunt.py", "resume", "bad.tex", "specs/Master.json", "out2"], cwd=hub, capture_output=True, text=True)
+    assert "stick together" in r.stdout + r.stderr, r.stdout + r.stderr

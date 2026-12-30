@@ -204,7 +204,7 @@ Your backup has your personal data. Keep it private.
 
 - An app that can host pages, for your page.
 - A plan with scheduled tasks, for the automatic part.
-- To make PDFs on your own computer: `pdflatex` and poppler. In the app they are there already.
+- To make PDFs on your own computer: TeX Live (`xelatex` and `pdflatex`), poppler and `pip install pypdf`. In the app they are there already.
 - Your name in Latin letters on the resume.
 
 ## What is in this package

@@ -25,13 +25,20 @@
 \setlist[itemize]{leftmargin=13pt,labelsep=6pt,itemsep=1pt,topsep=1pt,parsep=0pt,partopsep=0pt}
 
 % \cvjob{company}{what the company does}{place}{title}{dates}
-\newcommand{\cvjob}[5]{\textbf{#1}\if\relax\detokenize{#2}\relax\else{} | \textit{#2}\fi\hfill #3\par\textbf{#4}\hfill #5\par}
+\newcommand{\cvjob}[5]{\textbf{#1}\if\relax\detokenize{#2}\relax\else\cvsp|\cvsp\textit{#2}\fi\hfill #3\par\textbf{#4}\hfill #5\par}
 % \cvproject{name}{tools}
-\newcommand{\cvproject}[2]{\textbf{#1}\if\relax\detokenize{#2}\relax\else{} | \textit{#2}\fi\par}
+\newcommand{\cvproject}[2]{\textbf{#1}\if\relax\detokenize{#2}\relax\else\cvsp|\cvsp\textit{#2}\fi\par}
 % \cvschool{school}{degree}{dates}
-\newcommand{\cvschool}[3]{\textbf{#1} | #2\hfill #3\par}
-\newcommand{\cvskill}[2]{\textbf{#1:} #2\par}
-\newcommand{\cvlink}[2]{\href{#1}{\textcolor{lk}{\underline{#2}}}}
+\newcommand{\cvschool}[3]{\textbf{#1}\cvsp|\cvsp#2\hfill #3\par}
+\newcommand{\cvskill}[2]{\textbf{#1:}\cvsp#2\par}
+\newcommand{\cvlink}[2]{\href{#1}{\hbox{\textcolor{lk}{\underline{#2}}}}}
+
+% Real space characters between words, so every text reader sees separate words. Do not remove (checked by jobhunt.py).
+% \cvsp is one such space next to bold text or a link. \cvlink needs its \hbox, or the link loses its colour.
+\newcommand{\cvsp}{\char32\relax}
+\newcommand{\cvspaces}{\XeTeXinterwordspaceshaping=2 }
+\newcount\cvn
+\AtBeginDocument{\frenchspacing\cvn=65 \loop\sfcode\cvn=1000 \ifnum\cvn<90 \advance\cvn by 1 \repeat}
 
 \begin{document}
 \linespread{\cvstretch}
@@ -42,6 +49,7 @@
 %-----------HEADLINE-----------
 %%CONTACT%%
 \end{center}
+\cvspaces
 \vspace{-7pt}
 %-----------SUMMARY-----------
 %-----------EDUCATION-----------
