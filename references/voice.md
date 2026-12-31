@@ -35,6 +35,26 @@ Read this before writing any form answer, message, letter or short text for the 
 17. **Two answers to the same company never tell the same story.** Look at the user's other applications there first.
 18. The user edits last: reads it aloud, changes what he or she would not say, and cuts any sentence he or she can't explain for two minutes. When the user changes a line, save before, after and why under "Edits the user made".
 
+## Reach-out emails
+
+A short note to one person, not a cover letter. Published emails that got replies are mostly 40 to 150 words, say why they were written by the second sentence, give one to three facts that can be checked, and end with one small question. There is no large study of job seekers' emails: never promise a reply rate.
+
+1. **60 to 110 words of the user's own text** (the visa line and the opt-out line are not counted), 5 to 9 sentences, one of them very short. Contractions. Plain paragraphs, no list, no link.
+2. **Subject: 2 to 8 plain words**, the role or the topic. No "Quick question", no number, no clever hook.
+3. **First two sentences:** which role, and the one thing that connects this user to it. Say openly that the user wants the job.
+4. **Never explain the reader's own company, product or posting back to them, and never praise it.** "I like that your posting…", "Your team treats X as Y" and "stood out to me" read as machine-written. One short clause about them at most, only to point to the proof.
+5. **One main proof**, the project or job closest to their problem: what was built, for whom, one true result. A second one only when it adds something else. No tour of all jobs, no list of tools.
+6. One honest gap in one short sentence, when the posting asks for something the user does not have.
+7. The country's visa line word for word, near the end, never in the opening.
+8. **One question the reader can answer in one line**, about the work ("Would this person start on the evals?"), not "any role for me?" and not a test of the reader's knowledge. Never ask for a call in the first email.
+9. Then "My resume is attached.", the opt-out line, and the name.
+10. **By reader.** Founder: something the user built near the product, or true use of it. Engineering manager: the system closest to theirs. Recruiter: the exact role, the job number if there is one, two matching points, and "Are you the right person for this role?".
+11. No true link to the company = a short plain note that says so without excuses. Never fake use of the product, a shared contact, or having followed them.
+12. **Change the shape between emails**: order, opening words, kind of proof, kind of question. Two people at one company never get the same proof and question.
+13. Swap test: if the email still works with another company's name, change the proof or the question. Read it aloud once, fix once, stop.
+
+**Follow-up:** at most as the settings allow, in the same thread, 2 to 4 sentences, with something new. Never "just checking in".
+
 ## What to keep in the context
 
 - **How the user writes:** about five real samples of the user's own text, never an old draft or the resume. Ask for them, or copy short pieces the user points to. Never read a mailbox only to learn style without a yes.

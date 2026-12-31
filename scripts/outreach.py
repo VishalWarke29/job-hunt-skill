@@ -153,12 +153,21 @@ NOAI = re.compile(r"(don't|do not|please avoid|without) (use |using )?(ai|chatgp
 NOCONTACT = re.compile(r"(do not|don't|please do not|please don't) (contact|email|message|reach out to) (any|our|the|us)\b.{0,80}", re.I)
 LINK = re.compile(r'https?://|www\.|\b[a-z0-9-]+\.(com|io|ai|dev|org|net|me|co)/', re.I)
 BAD = re.compile(r'\b(former(ly)?|ex-|laid off|let go|unemployed|my (job|contract|role|work) ended|desperate|i hope this (email|message) finds you|to whom it may concern|passionate|leverage[ds]?|synergy|delve)\b|[—]|\[[^\]]+\]|\{|dear sir', re.I)
+STIFF = re.compile(r"(caught my (attention|eye)|stood out to me|i like that your|is what draws me|draws me to|interests me because|i was impressed|i came across|express (my )?interest|aligns? with|excited (about|by|to)|would you consider me|any other suitable)", re.I)
 def problems(H, c, Q):
     L = [e for e in Q['emails'] if e['state'] in ('written', 'approved')]; bad = {}; old = [e for e in Q['emails'] if e.get('body')]
     for e in L:
         w = lambda m: bad.setdefault(e['to'], []).append(m); b = e['body']; n = len(re.findall(r"\S+", b.split('\n\n' + H[0]['user'].get('name', '\0'))[0])); f = e['name'].split(' ')[0]
         if not b.startswith(('Hi %s,' % f, 'Hello %s,' % f)): w('must start with "Hi %s,"' % f)
+        note = e.get('style') == 'note'   # the short style (references/voice.md, "Reach-out emails"); older emails keep the older limits until they are rewritten
         lo, hi = (80, 270) if e['group'] == 'general' else (45, 200)
+        if note:
+            lo, hi = 35, 125; vl = (c['visa_line'] or {}).get(e.get('hub'), ''); n = len(re.findall(r'\S+', b.split('\n\n' + H[0]['user'].get('name', '\0'))[0].replace(vl or '\0', '').replace(c['optout'], '')))
+            if len(e['subject'].split()) > 8: w('subject over 8 words')
+            if re.search(r'\d{2,}', e['subject']): w('a number in the subject: put it in the text')
+            if not 1 <= b.count('?') <= 2: w('%d questions: ask one small question' % b.count('?'))
+            m = STIFF.search(b); w('wording: "%s": say why you write in plain words' % m[0]) if m else None
+            if len([x for x in e.get('employers', []) if x.lower() in b.lower()]) > 2: w('a tour of jobs: keep one main proof')
         if not lo <= n <= hi: w('%d words (%d to %d)' % (n, lo, hi))
         if e['group'] == 'general' and re.search(r"\b(don't|do not|didn't|couldn't|no) (see |find |have )?(an? |any )?(open|matching|suitable) (role|job|position)", b, re.I): w('says there is no open role: ask whether they have one instead')
         if not e['subject'] or len(e['subject']) > 70: w('subject missing or over 70 characters')
@@ -187,13 +196,13 @@ def check(H, c, Q):
     bad = problems(H, c, Q); print('%d written, %d to fix' % (len([e for e in Q['emails'] if e['state'] in ('written', 'approved')]), sum(map(len, bad.values())))); [print('  %s: %s' % (k, x)) for k in bad for x in bad[k]]; return bool(bad)
 ROWS = ['Status', 'Send date', 'Sent on', 'Name', 'Title', 'Company', 'Email', 'Type', 'Role', 'Subject', 'Email text', 'Resume', 'Job description', 'Job description file', 'Job link', 'Sent from', 'Reply or note']
 def rows(H, c, Q):
-    """Tab name -> rows (header first), one row per email, in ROWS order. Status: Draft coming, Ready to send, Scheduled, Sent, Replied, Bounced, Stopped."""
+    """Tab name -> rows (header first), one row per email, in ROWS order. Status: Draft coming, Drafted (older style, waits for its rewrite), Ready to send, Scheduled, Sent, Replied, Bounced, Stopped."""
     jd = J(H[0]['dir'] + '/data/jds.json', {}); jobs = {j['id']: j for h in H for j in h['jobs']}; N = {'to write': 'Draft coming', 'written': 'Scheduled' if c['approval'] == 'auto' else 'Ready to send' if c['approval'] == 'self' else 'Waiting for a yes', 'approved': 'Scheduled', 'held': 'Stopped', 'stopped': 'Stopped'}
     out = {}
     for e in Q['emails']:
         if e['state'] == 'dropped' or not e.get('body') and e['state'] != 'to write': continue
         j = jobs.get(e.get('job_id') or '', {}); t = jd.get(e.get('job_id') or '') or ''; t = t if isinstance(t, str) else json.dumps(t, ensure_ascii=False)
-        t = '\n'.join(l for l in t.split('\n') if not re.match(r'[-* ]*(date )?(captured|text type)', l, re.I)); out.setdefault(e.get('tab') or H[0]['country'], [ROWS]).append([N.get(e['state'], e['state'].capitalize()), e.get('send_on', ''), e.get('sent_on', ''), e['name'], re.sub(r'\s*\(.*', '', e['title']), e['company'], e['to'], 'Role-specific' if e['group'] == 'role' else 'General', e.get('role', ''), e['subject'], e['body'], e.get('resume_link') or e['resume'], t[:6000], e.get('jd_link', ''), j.get('url') or e.get('posting', ''), H[0]['out'].get('from', ''), e.get('note', '')])
+        t = '\n'.join(l for l in t.split('\n') if not re.match(r'[-* ]*(date )?(captured|text type)', l, re.I)); out.setdefault(e.get('tab') or H[0]['country'], [ROWS]).append(['Drafted' if c['approval'] == 'self' and e['state'] == 'written' and e.get('style') != 'note' else N.get(e['state'], e['state'].capitalize()), e.get('send_on', ''), e.get('sent_on', ''), e['name'], re.sub(r'\s*\(.*', '', e['title']), e['company'], e['to'], 'Role-specific' if e['group'] == 'role' else 'General', e.get('role', ''), e['subject'], e['body'], e.get('resume_link') or e['resume'], t[:6000], e.get('jd_link', ''), j.get('url') or e.get('posting', ''), H[0]['out'].get('from', ''), e.get('note', '')])
     print(json.dumps(out, ensure_ascii=False))
 def mark(H, c, Q, to, st, day):
     to = to.lower(); e = next((x for x in Q['emails'] if x['to'] == to), None); O = H[0]['out']; p = H[0]['dir'] + '/data/outreach.json'
