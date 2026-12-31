@@ -158,6 +158,11 @@ STIFF = re.compile(r"(caught my (attention|eye)|stood out to me|i like that your
 def unsign(t, H): return re.split(r'\n\n(?:[A-Z][\w ]{1,20},\n)?' + re.escape(H[0]['user'].get('name') or '\0'), t)[0]   # the text without "Thanks," and the signature
 def problems(H, c, Q):
     L = [e for e in Q['emails'] if e['state'] in ('written', 'approved')]; bad = {}; old = [e for e in Q['emails'] if e.get('body')]
+    seen = {}
+    def near(e):   # the user's own words, and the groups of three words in them
+        if id(e) not in seen:
+            t = re.sub(r'\s+', ' ', unsign(e['body'], H).replace(c['optout'], '').replace((c['visa_line'] or {}).get(e.get('hub'), '') or '\0', '')); v = t.lower().split(); seen[id(e)] = t, set(zip(v, v[1:], v[2:]))
+        return seen[id(e)]
     for e in L:
         w = lambda m: bad.setdefault(e['to'], []).append(m); b = e['body']; n = len(re.findall(r"\S+", unsign(b, H))); f = e['name'].split(' ')[0]
         if not b.startswith(('Hi %s,' % f, 'Hello %s,' % f)): w('must start with "Hi %s,"' % f)
@@ -193,11 +198,13 @@ def problems(H, c, Q):
         if other: w('shows %s, but the mail leaves from %s' % (other[0], me))
         if LINK.search(re.sub(r'\S+@\S+', '', b)): w('web address in the text: the Gmail connector turns it into a long redirect that can expire. Leave it out, the links are on the resume')
         if re.search(r'\b(today|yesterday|this week|last week|tomorrow)\b', b, re.I): w('"%s" can be wrong by the day it is sent' % re.search(r'\b(today|yesterday|this week|last week|tomorrow)\b', b, re.I)[0])
-        core = lambda t: re.sub(r'\s+', ' ', unsign(t, H).replace(c['optout'], '').replace((c['visa_line'] or {}).get(e.get('hub'), '') or '\0', ''))
+        k, g = near(e)
         for o in old:
-            if o is not e:
-                m = difflib.SequenceMatcher(None, core(b), core(o['body'])); r = m.ratio() if m.real_quick_ratio() > .6 and m.quick_ratio() > .6 else 0
-                if r > .6: w('%.0f%% the same as the one to %s: write it for this person' % (r * 100, o['to']))
+            if o is e: continue
+            k2, g2 = near(o)
+            if len(g & g2) < .3 * min(len(g), len(g2)): continue   # a quick look first: letter by letter is slow with hundreds of emails
+            r = difflib.SequenceMatcher(None, k, k2).ratio()
+            if r > .6: w('%.0f%% the same as the one to %s: write it for this person' % (r * 100, o['to']))
     return bad
 def check(H, c, Q):
     bad = problems(H, c, Q); print('%d written, %d to fix' % (len([e for e in Q['emails'] if e['state'] in ('written', 'approved')]), sum(map(len, bad.values())))); [print('  %s: %s' % (k, x)) for k in bad for x in bad[k]]; return bool(bad)

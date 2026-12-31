@@ -39,6 +39,11 @@ def test_nothing_negative_and_few_numbers(tmp_path):
     r = run("check", hub(tmp_path, body=BODY.replace("I like this kind of work.", "I haven't used your warehouse yet. Loads ran 40% faster and 12 reports were cut."))); assert "says what the user lacks" in r.stdout and "2 numbers" in r.stdout
 
 
+def test_a_copy_for_a_second_person_is_stopped(tmp_path):
+    h = hub(tmp_path); p = h / "data/outreach_queue.json"; q = json.loads(p.read_text()); q["emails"].append(dict(q["emails"][0], to="kim@northwind.example", name="Kim Roe", body=BODY.replace("Hi Sam", "Hi Kim").replace("hourly", "live"))); p.write_text(json.dumps(q))
+    r = run("check", h); assert r.returncode == 1 and "the same as the one to kim@northwind.example" in r.stdout
+
+
 def test_the_users_own_rules(tmp_path):
     h = hub(tmp_path); p = h / "config/user.json"; u = json.loads(p.read_text()); u["outreach"].update(optout="", avoid=["Lakeside"], must=["ready to relocate"], words=[200, 300]); p.write_text(json.dumps(u))
     out = run("check", h).stdout; assert 'must not say "Lakeside"' in out and 'must say "ready to relocate"' in out and "words (200 to 300)" in out and "opt-out" not in out
