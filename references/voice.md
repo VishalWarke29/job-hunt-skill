@@ -43,8 +43,8 @@ A short note to one person, not a cover letter. Published emails that got replie
 2. **Subject: 2 to 8 plain words**, the role or the topic. No "Quick question", no number, no clever hook.
 3. **First two sentences:** which role, and the one thing that connects this user to it. Say openly that the user wants the job.
 4. **Never explain the reader's own company, product or posting back to them, and never praise it.** "I like that your posting…", "Your team treats X as Y" and "stood out to me" read as machine-written. One short clause about them at most, only to point to the proof.
-5. **One main proof**, the project or job closest to their problem: what was built, for whom, one true result. A second one only when it adds something else. No tour of all jobs, no list of tools.
-6. One honest gap in one short sentence, when the posting asks for something the user does not have.
+5. **One main proof**, the project or job closest to their problem: what was built, for whom, and **what changed for people, said in words** ("reviews that took attorneys days were done in hours"). At most one number in the whole email, and only when words cannot say it. A second proof only when it adds something else. No tour of all jobs, no list of tools.
+6. **Nothing negative about the user.** No "I haven't used…", "new to me", "I have less than…", no apology. A missing skill is simply left out. It is never claimed, and a direct question about it gets a true answer.
 7. The country's visa line word for word, near the end, never in the opening.
 8. **One question the reader can answer in one line**, about the work ("Would this person start on the evals?"), not "any role for me?" and not a test of the reader's knowledge. Never ask for a call in the first email.
 9. Then "My resume is attached.", the opt-out line, and the name.
@@ -52,6 +52,8 @@ A short note to one person, not a cover letter. Published emails that got replie
 11. No true link to the company = a short plain note that says so without excuses. Never fake use of the product, a shared contact, or having followed them.
 12. **Change the shape between emails**: order, opening words, kind of proof, kind of question. Two people at one company never get the same proof and question.
 13. Swap test: if the email still works with another company's name, change the proof or the question. Read it aloud once, fix once, stop.
+
+**The user's own rules win over every line here** (length, what to leave out, how to end). Save them in the context, and in the settings under `outreach`: `words`, `avoid`, `must`, `optout`.
 
 **Follow-up:** at most as the settings allow, in the same thread, 2 to 4 sentences, with something new. Never "just checking in".
 

@@ -153,19 +153,26 @@ NOAI = re.compile(r"(don't|do not|please avoid|without) (use |using )?(ai|chatgp
 NOCONTACT = re.compile(r"(do not|don't|please do not|please don't) (contact|email|message|reach out to) (any|our|the|us)\b.{0,80}", re.I)
 LINK = re.compile(r'https?://|www\.|\b[a-z0-9-]+\.(com|io|ai|dev|org|net|me|co)/', re.I)
 BAD = re.compile(r'\b(former(ly)?|ex-|laid off|let go|unemployed|my (job|contract|role|work) ended|desperate|i hope this (email|message) finds you|to whom it may concern|passionate|leverage[ds]?|synergy|delve)\b|[—]|\[[^\]]+\]|\{|dear sir', re.I)
+GAP = re.compile(r"(\b(i|i've|we) (haven't|have not|hadn't|never|don't have|do not have|lack|have less|have little)\b|\bi've (never|only|done less|used \S+ (far )?less)|\b(is|are|was|be|a) (still )?new (to me|for me|domain|area)|\bi'd be new\b|\b(still have|still need|would have|need) to learn\b|\bless than the\b|\bi'm not (an? )?(expert|sure)|\bnot (yet|on azure|in production)\b|\bunfortunately\b|\balthough i\b|\beven though i\b)", re.I)
 STIFF = re.compile(r"(caught my (attention|eye)|stood out to me|i like that your|is what draws me|draws me to|interests me because|i was impressed|i came across|express (my )?interest|aligns? with|excited (about|by|to)|would you consider me|any other suitable)", re.I)
+def unsign(t, H): return re.split(r'\n\n(?:[A-Z][\w ]{1,20},\n)?' + re.escape(H[0]['user'].get('name') or '\0'), t)[0]   # the text without "Thanks," and the signature
 def problems(H, c, Q):
     L = [e for e in Q['emails'] if e['state'] in ('written', 'approved')]; bad = {}; old = [e for e in Q['emails'] if e.get('body')]
     for e in L:
-        w = lambda m: bad.setdefault(e['to'], []).append(m); b = e['body']; n = len(re.findall(r"\S+", b.split('\n\n' + H[0]['user'].get('name', '\0'))[0])); f = e['name'].split(' ')[0]
+        w = lambda m: bad.setdefault(e['to'], []).append(m); b = e['body']; n = len(re.findall(r"\S+", unsign(b, H))); f = e['name'].split(' ')[0]
         if not b.startswith(('Hi %s,' % f, 'Hello %s,' % f)): w('must start with "Hi %s,"' % f)
         note = e.get('style') == 'note'   # the short style (references/voice.md, "Reach-out emails"); older emails keep the older limits until they are rewritten
         lo, hi = (80, 270) if e['group'] == 'general' else (45, 200)
         if note:
-            lo, hi = 35, 125; vl = (c['visa_line'] or {}).get(e.get('hub'), ''); n = len(re.findall(r'\S+', b.split('\n\n' + H[0]['user'].get('name', '\0'))[0].replace(vl or '\0', '').replace(c['optout'], '')))
+            lo, hi = c.get('words') or (35, 125); vl = (c['visa_line'] or {}).get(e.get('hub'), ''); n = len(re.findall(r'\S+', unsign(b, H).replace(vl or '\0', '').replace(c['optout'], '')))
             if len(e['subject'].split()) > 8: w('subject over 8 words')
             if re.search(r'\d{2,}', e['subject']): w('a number in the subject: put it in the text')
             if not 1 <= b.count('?') <= 2: w('%d questions: ask one small question' % b.count('?'))
+            own = unsign(b, H).replace(vl or '\0', '').replace(c['optout'], '')
+            for x in c.get('avoid') or []: w('must not say "%s"' % x) if x.lower() in b.lower() else None
+            for x in c.get('must') or []: w('must say "%s"' % x) if x.lower() not in b.lower() else None
+            m = GAP.search(own.replace('\u2019', "'")); w('says what the user lacks: "%s". Leave it out, never claim the skill either' % m[0]) if m else None
+            k = re.findall(r'\d[\d.,]*', own.replace(e.get('role') or '\0', '').replace(e['company'], '')); w('%d numbers: keep at most one and say in words what changed for people' % len(k)) if len(k) > 1 else None
             m = STIFF.search(b); w('wording: "%s": say why you write in plain words' % m[0]) if m else None
             if len([x for x in e.get('employers', []) if x.lower() in b.lower()]) > 2: w('a tour of jobs: keep one main proof')
         if not lo <= n <= hi: w('%d words (%d to %d)' % (n, lo, hi))
@@ -186,7 +193,7 @@ def problems(H, c, Q):
         if other: w('shows %s, but the mail leaves from %s' % (other[0], me))
         if LINK.search(re.sub(r'\S+@\S+', '', b)): w('web address in the text: the Gmail connector turns it into a long redirect that can expire. Leave it out, the links are on the resume')
         if re.search(r'\b(today|yesterday|this week|last week|tomorrow)\b', b, re.I): w('"%s" can be wrong by the day it is sent' % re.search(r'\b(today|yesterday|this week|last week|tomorrow)\b', b, re.I)[0])
-        core = lambda t: re.sub(r'\s+', ' ', t.replace(c['optout'], '').replace((c['visa_line'] or {}).get(e.get('hub'), '') or '\0', '').split('\n\n' + H[0]['user'].get('name', '\0'))[0])
+        core = lambda t: re.sub(r'\s+', ' ', unsign(t, H).replace(c['optout'], '').replace((c['visa_line'] or {}).get(e.get('hub'), '') or '\0', ''))
         for o in old:
             if o is not e:
                 m = difflib.SequenceMatcher(None, core(b), core(o['body'])); r = m.ratio() if m.real_quick_ratio() > .6 and m.quick_ratio() > .6 else 0
