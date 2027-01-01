@@ -15,6 +15,7 @@
 8. **Confirm.** `get_artifact` again: the version must be yours. If not, publish again.
 
 Limits: a hub holds at most 512 files. Specs live in `data/specs.json`, postings in `data/jds.json`, never as separate files. When a job becomes Closed, remove its two PDFs in the same publish. Clean up above 480 files.
+**Cover letters can be in pack files.** `packs/letters_00.json` to `packs/letters_15.json` hold the letters as {file name: PDF as base64}; `packs` at the top of `data/jobs.json` lists them. The page and `kit_check.py` read them, so a letter that is in `packs` is NOT missing and is not built again. Keep `packs` from the live file in every merge. A new or rebuilt letter is published as a single file `cover_letters/<name>.pdf`; the page uses it before the pack. Resumes stay single files. Above 480 files: save every `packs/` file and the single letters of the page in the work folder, run `python3 tools/kit_packs.py pack . --files <saved list_files answer>`, and publish what it prints, with the removals, in one call. Never say that a kit is "in Drive only because the page is full": make room this way.
 
 ## Search run
 

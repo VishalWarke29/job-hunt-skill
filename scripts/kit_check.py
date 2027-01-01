@@ -41,6 +41,7 @@ def main(a):
         if isinstance(F, dict): F = F['files']
         paths = {f['path'] if isinstance(f, dict) else f for f in F}
     else: paths = {f'{d}/{f}' for d in ('resumes', 'cover_letters') if os.path.isdir(os.path.join(root, d)) for f in os.listdir(os.path.join(root, d))}
+    paths |= {k for k, v in (D.get('packs') or {}).items() if '--files' not in a or v in paths}   # cover letters kept in pack files (kit_packs.py)
     idx = {norm(k): k for k in S}; idx.update({norm(v['file_stem']): k for k, v in S.items() if isinstance(v, dict) and v.get('file_stem')}); today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'); bad = []; good = moved = nokit = 0; low = 0
     for j in D['jobs']:
         st = j.get('status'); r, c = base(j.get('resume_file')), base(j.get('cover_file')); P = []
